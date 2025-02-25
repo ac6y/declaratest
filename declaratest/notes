@@ -1,0 +1,38 @@
+# for repl exploration
+private_data_dir='../'
+import ansible_runner
+
+ansible_conf = ansible_runner.get_ansible_config(
+    config_file='../ansible.cfg', action="dump")
+
+ansible_conf = ansible_runner.get_ansible_config(
+    private_data_dir=private_data_dir, action="dump")
+rc=ansible_runner.config.runner.RunnerConfig('..')
+r=ansible_runner.runner.Runner(config=rc)
+
+inventory_name = 'testing'
+hostname = 'testingauth001'
+res = ansible_runner.interface.get_inventory(
+        "list",
+        # host=hostname,
+        private_data_dir=private_data_dir,
+        inventories=[f'../inventories/{inventory_name}.yml'],
+    )
+
+groupname = 'testing'
+res = ansible_runner.interface.run_command(
+    executable_cmd="ansible",
+    private_data_dir=private_data_dir,
+    cmdline_args=[groupname, "--list-hosts"],
+)
+
+
+# test cli
+ansible sdfiana -m debug -a "var=group_names"
+
+ansible sdfiana --list-hosts
+
+
+
+# run_command docs
+# https://ansible.readthedocs.io/projects/runner/en/latest/ansible_runner/#ansible_runner.interface.run_command

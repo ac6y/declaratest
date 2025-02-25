@@ -1,0 +1,46 @@
+CONTAINER_RT ?= sudo podman
+#REPO ?= slaclab/ansible-test-container
+#TAG ?= latest
+#CONTAINER_REGISTRY ?= localhost
+
+default: pytest-debug
+
+coverage_html:
+	echo "running pytest with html coverage output"
+
+venv:
+	python3 -m venv ./.venv
+
+pip: venv
+	./.venv/bin/pip3 install --upgrade pip
+	./.venv/bin/pip3 install -e ./
+
+pytest: pip
+	echo "running pytest coverage (no console output, parallelized 5 workers)"
+	./.venv/bin/pytest -v -n 5 ./ 
+
+pytest-debug: pip
+	echo "running pytest (with console output, not parallelized)"
+	./.venv/bin/pytest -v -s ./ 
+
+quick-pytest: # venv pre-existing
+	echo "running pytest (skip pip install, normal console output, parallelized 5 workers)"
+	./.venv/bin/pytest -v -n 5 ./
+
+quick-pytest-debug: # venv pre-existing
+	echo "running pytest (skip pip install, all console output, not parallelized)"
+	./.venv/bin/pytest -v -s -n 5 ./
+
+black:
+	./.venv/bin/black ./
+
+clean:
+	rm -rf __pycache__
+	rm -rf ANSIBLE_DIR_PATH
+	rm -rf sdf-ansible-pytest.egg_info
+
+#build:
+#	$(CONTAINER_RT) build -t $(CONTAINER_REGISTRY)/$(REPO):$(TAG) .
+#
+#build_and_run_interactive: build
+#	$(CONTAINER_RT) run -it $(CONTAINER_REGISTRY)/$(REPO):$(TAG) bash

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdf-ansible-pytest"
+version = "0.1"
+
+dependencies = [
+    "pytest",
+    "pytest-xdist",
+    "ansible-runner",
+
+# dev
+    "ipython",
+    "black",
+]
+
+[tool.setuptools.packages.find]
+exclude = ["expected_data*", "actual_data*"]
+
+[tool.setuptools.package-data]
+test_ansible = ["expected_data/*"]
+
