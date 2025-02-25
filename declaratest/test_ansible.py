@@ -17,6 +17,7 @@ import subprocess
 ### testing imports
 import tempfile
 import pytest
+
 # from unittest.mock import MagicMock, patch
 
 import ansible_runner
@@ -25,13 +26,13 @@ import ansible_runner
 from . import data_loader
 from . import methods
 
-EXPECTED_DATA_DIR = files('sdf_ansible_pytest').joinpath('expected_data/')
+EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
+
 
 # generate all_groupnames tests (this one is a singular test)
 def generate_all_groupnames_tests():
-    data_dir = EXPECTED_DATA_DIR / 'all_groupnames/'
+    data_dir = EXPECTED_DATA_DIR / "all_groupnames/"
     expected_data = data_loader.load_data_directory(data_dir)
-
 
 
 #########################################################################
