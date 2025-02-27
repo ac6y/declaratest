@@ -31,6 +31,7 @@ from . import methods
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
 
+### all_groupnames
 # generate all_groupnames tests (this one is a singular test)
 def generate_all_groupnames_tests():
     test_method = methods.all_groupnames
@@ -44,12 +45,33 @@ def generate_all_groupnames_tests():
             assert (test_method(ansible_dir, test_input)) == expected_output
 
         # add callable to module namespace
-        setattr(sys.modules[__name__], "test_all_groupnames", _callable)
+        setattr(sys.modules[__name__], f"test_all_groupnames{test_input}", _callable)
 
 
-# add all groupnames_tests to test module namespace (note this one is unique in that it
 # only creates a single test, unlike all the others).
 generate_all_groupnames_tests()
+
+
+### all_groupnames
+# generate hostname_to_groupnames tests
+def generate_hostname_to_groupnames_tests():
+    test_method = methods.hostname_to_groupnames
+    data_dir = EXPECTED_DATA_DIR / "hostname_to_groupnames/"
+
+    expected_data = data_loader.load_data_directory(data_dir)
+    for test_input, expected_output in expected_data:
+
+        def _callable(ansible_dir):
+            # note in this particular test, test_input is always None
+            assert (test_method(ansible_dir, test_input)) == expected_output
+
+        # add callable to module namespace
+        setattr(
+            sys.modules[__name__], "test_hostname_to_groupnames{test_input}", _callable
+        )
+
+
+generate_hostname_to_groupnames_tests()
 
 
 #########################################################################
