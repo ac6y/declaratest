@@ -51,7 +51,9 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
 
     # we should be able to use ansible_runner though...
     res: subprocess.CompletedProcess = subprocess.run(
-        ["ansible", "localhost", "groups.keys()"], capture_output=True, cwd=ansible_dir
+        ["ansible", "localhost", "-m debug", "-a", "var=groups.keys()"],
+        capture_output=True,
+        cwd=ansible_dir,
     )
     res.check_returncode()
     return res.stdout
