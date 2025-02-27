@@ -40,7 +40,7 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
     return res.stdout
 
 
-def all_groupames(ansible_dir: PosixPath, input: NoneType = None):
+def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
     """
     Given no input, output all known group names.
     """

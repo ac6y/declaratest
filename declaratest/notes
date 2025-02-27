@@ -29,6 +29,8 @@ res = ansible_runner.interface.run_command(
 
 # test cli
 ansible sdfiana -m debug -a "var=group_names"
+ansible localhost -m debug -a 'var=groups.keys()'
+ansible localhost -m debug -a 'var=groups'
 
 ansible sdfiana --list-hosts
 
@@ -36,3 +38,13 @@ ansible sdfiana --list-hosts
 
 # run_command docs
 # https://ansible.readthedocs.io/projects/runner/en/latest/ansible_runner/#ansible_runner.interface.run_command
+#
+
+
+
+# Interactive test exec
+cd sdf-ansible
+make pip
+source .venv/bin/activate
+ipython
+from sdf_ansible_ppytest import test_ansible

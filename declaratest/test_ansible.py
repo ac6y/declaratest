@@ -15,8 +15,10 @@ import pprint
 import subprocess
 
 ### testing imports
-import tempfile
+# import functools
+import sys
 import pytest
+import tempfile
 
 # from unittest.mock import MagicMock, patch
 
@@ -31,8 +33,23 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
 # generate all_groupnames tests (this one is a singular test)
 def generate_all_groupnames_tests():
+    test_method = methods.all_groupnames
     data_dir = EXPECTED_DATA_DIR / "all_groupnames/"
+
     expected_data = data_loader.load_data_directory(data_dir)
+    for test_input, expected_output in expected_data:
+
+        def _callable(ansible_dir):
+            # note in this particular test, test_input is always None
+            assert (test_method(ansible_dir, test_input)) == expected_output
+
+        # add callable to module namespace
+        setattr(sys.modules[__name__], "test_all_groupnames", _callable)
+
+
+# add all groupnames_tests to test module namespace (note this one is unique in that it
+# only creates a single test, unlike all the others).
+generate_all_groupnames_tests()
 
 
 #########################################################################
