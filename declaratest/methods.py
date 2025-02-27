@@ -18,7 +18,6 @@ def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
     """
     Given an ansible directory and a hostname, output groupnames to which the hostname belongs.
     """
-    # we should be able to use ansible_runner though...
     res: subprocess.CompletedProcess = subprocess.run(
         ["ansible", hostname, "-m", "debug", "-a", "var=group_names"],
         capture_output=True,
@@ -32,7 +31,6 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
     """
     Given an ansible directory and a group name, output hostnames belonging to the group.
     """
-    # we should be able to use ansible_runner though...
     res: subprocess.CompletedProcess = subprocess.run(
         ["ansible", groupname, "--list-hosts"], capture_output=True, cwd=ansible_dir
     )
@@ -48,8 +46,6 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
         raise ValueError(
             "This all_groupnames method takes no input beyond the ansible_dir"
         )
-
-    # we should be able to use ansible_runner though...
     res: subprocess.CompletedProcess = subprocess.run(
         ["ansible", "localhost", "-m debug", "-a", "var=groups.keys()"],
         capture_output=True,
@@ -71,5 +67,4 @@ def inventory_name_to_inventory(ansible_dir: PosixPath, inventory_name: str):
         private_data_dir=ansible_dir.as_posix(),
         inventories=[inventories_path.as_posix()],
     )
-
     return json.loads(res[0])
