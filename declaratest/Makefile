@@ -21,15 +21,15 @@ pytest: pip
 
 pytest-debug: pip
 	echo "running pytest (with console output, not parallelized)"
-	./.venv/bin/pytest -v -s ./ 
+	./.venv/bin/pytest -vv -s ./
 
 quick-pytest: # venv pre-existing
 	echo "running pytest (skip pip install, normal console output, parallelized 5 workers)"
 	./.venv/bin/pytest -v -n 5 ./
 
 quick-pytest-debug: # venv pre-existing
-	echo "running pytest (skip pip install, all console output, not parallelized)"
-	./.venv/bin/pytest -v -s -n 5 ./
+	echo "running pytest (skip pip install, verbose console output, not parallelized)"
+	./.venv/bin/pytest -vv -s ./
 
 black:
 	./.venv/bin/black ./
