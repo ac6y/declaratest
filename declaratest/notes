@@ -31,6 +31,8 @@ res = ansible_runner.interface.run_command(
 ansible sdfiana -m debug -a "var=group_names"
 ansible localhost -m debug -a 'var=groups.keys()'
 ansible localhost -m debug -a 'var=groups'
+ansible zhpssprod4.slac.stanford.edu -m debug -a "var=group_names"
+
 
 ansible sdfiana --list-hosts
 
