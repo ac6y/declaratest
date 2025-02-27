@@ -55,6 +55,23 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
     return res.stdout
 
 
+def all_groups(ansible_dir: PosixPath, input: NoneType = None):
+    """
+    Given no input, output all known groups with membership.
+    """
+    if input:
+        raise ValueError(
+            "This all_groupnames method takes no input beyond the ansible_dir"
+        )
+    res: subprocess.CompletedProcess = subprocess.run(
+        ["ansible", "localhost", "-m debug", "-a", "var=groups"],
+        capture_output=True,
+        cwd=ansible_dir,
+    )
+    res.check_returncode()
+    return res.stdout
+
+
 # not sure this is useful or needed?  May not provide any more info than the inventory file itself.
 def inventory_name_to_inventory(ansible_dir: PosixPath, inventory_name: str):
     """
@@ -67,4 +84,5 @@ def inventory_name_to_inventory(ansible_dir: PosixPath, inventory_name: str):
         private_data_dir=ansible_dir.as_posix(),
         inventories=[inventories_path.as_posix()],
     )
+
     return json.loads(res[0])
