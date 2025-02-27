@@ -31,6 +31,10 @@ from . import methods
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
 
+### POC programatic test generators below will be removed and will be
+### DRY programmatically generated;  ####
+
+
 ### all_groupnames
 # generate all_groupnames tests (this one is a singular test)
 def generate_all_groupnames_tests():
@@ -42,7 +46,11 @@ def generate_all_groupnames_tests():
 
         def _callable(ansible_dir):
             # note in this particular test, test_input is always None
-            assert (test_method(ansible_dir, test_input)) == expected_output
+            actual = test_method(ansible_dir, test_input).decode()
+            print("\n###########  actual #############")
+            print(actual)
+            print("###########  ###### #############")
+            assert actual == expected_output
 
         # add callable to module namespace
         setattr(sys.modules[__name__], f"test_all_groupnames{test_input}", _callable)
@@ -62,8 +70,11 @@ def generate_hostname_to_groupnames_tests():
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
-            # note in this particular test, test_input is always None
-            assert (test_method(ansible_dir, test_input)) == expected_output
+            actual = test_method(ansible_dir, test_input).decode()
+            print("\n###########  actual #############")
+            print(actual)
+            print("###########  ###### #############")
+            assert actual == expected_output
 
         # add callable to module namespace
         setattr(
@@ -83,8 +94,11 @@ def generate_inventoryname_to_inventory_tests():
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
-            # note in this particular test, test_input is always None
-            assert (test_method(ansible_dir, test_input)) == expected_output
+            actual = test_method(ansible_dir, test_input).decode()
+            print("\n###########  actual #############")
+            print(actual)
+            print("###########  ###### #############")
+            assert actual == expected_output
 
         # add callable to module namespace
         setattr(
