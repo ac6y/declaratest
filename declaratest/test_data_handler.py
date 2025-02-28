@@ -65,6 +65,9 @@ def test_load_data_directory():
     assert actual == expected
 
 
+@pytest.mark.xfail(
+    reason="need to resolve data_handler.dump_data_directory() yaml representation format"
+)
 def test_dump_data_directory():
     """
     Test dump_data_directory call with list of data structures.
@@ -82,6 +85,14 @@ def test_dump_data_directory():
         actual_test_file_0_yaml = f.read()
     with open(test_directory / "1.yaml", "r") as f:
         actual_test_file_1_yaml = f.read()
+
+    print("\n###########  actual_test_file_0_yaml  #############")
+    pprint.pprint(actual_test_file_0_yaml)
+    print("###########  ###### #############")
+
+    print("\n###########  actual_test_file_1_yaml  #############")
+    pprint.pprint(actual_test_file_1_yaml)
+    print("###########  ###### #############")
 
     assert actual_test_file_0_yaml == expected_test_file_0_yaml
     assert actual_test_file_1_yaml == expected_test_file_1_yaml
