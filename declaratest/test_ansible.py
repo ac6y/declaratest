@@ -30,23 +30,26 @@ from . import methods
 
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
-# strings names in TEST_METHODS list represent and must identically match: 
-# - methods.py function name 
+# strings names in TEST_METHODS list represent and must identically match:
+# - methods.py function name
 # - corresponding directory name under sdf_ansible_pytest/expected_data/
 # Specifically, for each method name <method_name>, one pytest function will be generated
 # corressponding to each individual yaml file found under
-# sdf_ansible_pytest/expected_data/<method_name>/ which asserts that, given the value of the 
+# sdf_ansible_pytest/expected_data/<method_name>/ which asserts that, given the value of the
 # "input" item in the yaml file as input, the output of the method matches the value of the "output"
-# item of the same yaml file.  
+# item of the same yaml file.
 # The name of the test function will be:
 # "test_<method_name>[<input>]", much like a paramtrized pytest function.  The function can
 # also be used to generate expected data, and used interactively by importing it, eg in ipython
-# via: 
+# via:
 #
 # >>> from sdf_ansible_pytest.test_ansible import <function_name>
-# 
+#
 
-TEST_METHODS = ['all_groupnames', 'hostname_to_groupnames', ]
+TEST_METHODS = [
+    "all_groupnames",
+    "hostname_to_groupnames",
+]
 
 ### POC programatic test generators below will be removed and will be
 ### DRY programmatically generated;  ####
