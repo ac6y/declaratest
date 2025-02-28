@@ -5,12 +5,20 @@ tests for data_loader.py to ensure test-data loader helper module itself works a
 from pathlib import PosixPath
 import pytest
 import pprint
+import tempfile
 
 # module under test
 from . import data_handler
 
 TEST_DIRECTORY = PosixPath(__file__).parent / "data_handler_test_data/"
 
+# read in content of test data files
+with open(TEST_DIRECTORY / "0.yaml", "r") as f:
+    TEST_FILE_0_YAML = f.read()
+with open(TEST_DIRECTORY / "1.yaml", "r") as f:
+    TEST_FILE_1_YAML = f.read()
+
+# express expected data structure represented by data in TEST_DIRECTORY
 TEST_DATA_STRUCTURE = [
     (
         "test-input",
@@ -62,3 +70,18 @@ def test_dump_data_directory():
     Test dump_data_directory call with list of data structures.
     Assert that call results in directory being written with expected set of files.
     """
+    test_data = TEST_DATA_STRUCTURE
+    test_directory = PosixPath(tempfile.gettempdir())
+
+    expected_test_file_0_yaml = TEST_FILE_0_YAML
+    expected_test_file_1_yaml = TEST_FILE_1_YAML
+
+    data_handler.dump_data_directory(test_data, test_directory)
+
+    with open(test_directory / "0.yaml", "r") as f:
+        actual_test_file_0_yaml = f.read()
+    with open(test_directory / "1.yaml", "r") as f:
+        actual_test_file_1_yaml = f.read()
+
+    assert actual_test_file_0_yaml == expected_test_file_0_yaml
+    assert actual_test_file_1_yaml == expected_test_file_1_yaml
