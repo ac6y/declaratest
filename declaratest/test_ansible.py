@@ -39,7 +39,7 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 # "input" item in the yaml file as input, the output of the method matches the value of the "output"
 # item of the same yaml file.
 # The name of the test function will be:
-# "test_<method_name>[<input>]", much like a paramtrized pytest function.  The function can
+# "test_<method_name>__<input>", similar to a paramatrized pytest function.  The function can
 # also be used to generate expected data, and used interactively by importing it, eg in ipython
 # via:
 #
@@ -49,6 +49,7 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 TEST_METHODS = [
     "all_groupnames",
     "hostname_to_groupnames",
+    "inventoryname_to_inventory",
 ]
 
 ### POC programatic test generators below will be removed and will be
@@ -73,7 +74,7 @@ def generate_all_groupnames_tests():
             assert actual == expected_output
 
         # add callable to module namespace
-        setattr(sys.modules[__name__], f"test_all_groupnames{test_input}", _callable)
+        setattr(sys.modules[__name__], f"test_all_groupnames__{test_input}", _callable)
 
 
 # only creates a single test, unlike all the others).
@@ -98,7 +99,9 @@ def generate_hostname_to_groupnames_tests():
 
         # add callable to module namespace
         setattr(
-            sys.modules[__name__], f"test_hostname_to_groupnames{test_input}", _callable
+            sys.modules[__name__],
+            f"test_hostname_to_groupnames__{test_input}",
+            _callable,
         )
 
 
@@ -123,7 +126,7 @@ def generate_inventoryname_to_inventory_tests():
         # add callable to module namespace
         setattr(
             sys.modules[__name__],
-            f"test_inventory_name_to_inventory{test_input}",
+            f"test_inventory_name_to_inventory__{test_input}",
             _callable,
         )
 
