@@ -67,7 +67,9 @@ def generate_tests(method_name):
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
-            # note in this particular test, test_input is always None
+            f"""
+            Test that {test_method} called with {test_input} results in expected output.
+            """
             actual_output = test_method(ansible_dir, test_input)
             print("\n########  actual output of {test_method}({test_input})##########")
             print(actual_output)
@@ -80,7 +82,7 @@ def generate_tests(method_name):
         )
 
 
-# Call generate_tests() for every method_name, which will generate one test function for
+# Call generate_tests() for every method_name, to generate one test function for
 # each method_name for each expected_data file under expected_data/<method_name>
 for method_name in TEST_METHODS:
     generate_tests(method_name)
@@ -88,9 +90,6 @@ for method_name in TEST_METHODS:
 
 #######################################################################################
 #######################################################################################
-#######################################################################################
-#######################################################################################
-
 ### POC programatic test generators below will be removed after confirming they behave
 ### identically to new programatically generated programatic test generators for ultimate
 ### DRY declarative test declarations;  ####
