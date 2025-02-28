@@ -69,15 +69,15 @@ def generate_tests(method_name):
         def _callable(ansible_dir):
             # note in this particular test, test_input is always None
             actual_output = test_method(ansible_dir, test_input)
-            print(
-                "\n###########  actual output of {test_method}({test_input})#############"
-            )
+            print("\n########  actual output of {test_method}({test_input})##########")
             print(actual_output)
             print("###########  ###### #############")
             assert actual_output == expected_output
 
         # add callable to module namespace
-        setattr(sys.modules[__name__], f"{method_name}__{test_input}", _callable)
+        setattr(
+            sys.modules[__name__], f"test_dyn_{method_name}__{test_input}", _callable
+        )
 
 
 # Call generate_tests() for every method_name, which will generate one test function for
