@@ -86,8 +86,14 @@ for method_name in TEST_METHODS:
     generate_tests(method_name)
 
 
-### POC programatic test generators below will be removed and will be
-### DRY programmatically generated;  ####
+#######################################################################################
+#######################################################################################
+#######################################################################################
+#######################################################################################
+
+### POC programatic test generators below will be removed after confirming they behave
+### identically to new programatically generated programatic test generators for ultimate
+### DRY declarative test declarations;  ####
 
 
 ### all_groupnames
