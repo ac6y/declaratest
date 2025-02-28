@@ -37,7 +37,7 @@ black:
 clean:
 	rm -rf __pycache__
 	rm -rf ANSIBLE_DIR_PATH
-	rm -rf sdf-ansible-pytest.egg_info
+	rm -rf sdf_ansible_pytest.egg_info
 
 #build:
 #	$(CONTAINER_RT) build -t $(CONTAINER_REGISTRY)/$(REPO):$(TAG) .

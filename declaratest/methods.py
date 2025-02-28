@@ -12,6 +12,7 @@ import os
 from pathlib import PosixPath
 import subprocess
 from types import NoneType
+import ansible_runner
 
 
 def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
@@ -24,7 +25,7 @@ def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout
+    return res.stdout.decode()
 
 
 def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
@@ -35,7 +36,7 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
         ["ansible", groupname, "--list-hosts"], capture_output=True, cwd=ansible_dir
     )
     res.check_returncode()
-    return res.stdout
+    return res.stdout.decode()
 
 
 def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
@@ -52,7 +53,7 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout
+    return res.stdout.decode()
 
 
 def all_groups(ansible_dir: PosixPath, input: NoneType = None):
@@ -69,7 +70,7 @@ def all_groups(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout
+    return res.stdout.decode()
 
 
 # not sure this is useful or needed?  May not provide any more info than the inventory file itself.

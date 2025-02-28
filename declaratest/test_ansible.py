@@ -30,6 +30,23 @@ from . import methods
 
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
+# strings names in TEST_METHODS list represent and must identically match: 
+# - methods.py function name 
+# - corresponding directory name under sdf_ansible_pytest/expected_data/
+# Specifically, for each method name <method_name>, one pytest function will be generated
+# corressponding to each individual yaml file found under
+# sdf_ansible_pytest/expected_data/<method_name>/ which asserts that, given the value of the 
+# "input" item in the yaml file as input, the output of the method matches the value of the "output"
+# item of the same yaml file.  
+# The name of the test function will be:
+# "test_<method_name>[<input>]", much like a paramtrized pytest function.  The function can
+# also be used to generate expected data, and used interactively by importing it, eg in ipython
+# via: 
+#
+# >>> from sdf_ansible_pytest.test_ansible import <function_name>
+# 
+
+TEST_METHODS = ['all_groupnames', 'hostname_to_groupnames', ]
 
 ### POC programatic test generators below will be removed and will be
 ### DRY programmatically generated;  ####
@@ -46,7 +63,7 @@ def generate_all_groupnames_tests():
 
         def _callable(ansible_dir):
             # note in this particular test, test_input is always None
-            actual = test_method(ansible_dir, test_input).decode()
+            actual = test_method(ansible_dir, test_input)
             print("\n###########  actual #############")
             print(actual)
             print("###########  ###### #############")
@@ -70,7 +87,7 @@ def generate_hostname_to_groupnames_tests():
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
-            actual = test_method(ansible_dir, test_input).decode()
+            actual = test_method(ansible_dir, test_input)
             print("\n###########  actual #############")
             print(actual)
             print("###########  ###### #############")
@@ -94,7 +111,7 @@ def generate_inventoryname_to_inventory_tests():
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
-            actual = test_method(ansible_dir, test_input).decode()
+            actual = test_method(ansible_dir, test_input)
             print("\n###########  actual #############")
             print(actual)
             print("###########  ###### #############")
