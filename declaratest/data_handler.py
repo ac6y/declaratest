@@ -1,6 +1,6 @@
 """
-Data loader functions to load expected data structures for Ansible tests
-Each function knows how to handle one type of data structure, which is:
+Data handling functions to load and dump expected data structures for Ansible tests
+which are organized by test method type, and are:
 * represented by data files under ./expected_data/<test_type>/
 * used to parameterize or dynamically generated pytest methods in test_ansible.py, leveraging the
   matching ansible method in methods.py to generate actual output data to compare with the expected data.
@@ -13,9 +13,10 @@ import yaml
 
 
 def load_data_directory(data_directory: PosixPath) -> list[tuple]:
-    # TODO consider supporting filters, such as a list of specific filenames to load
     """
     Loads data from *.yaml files found under `data_directory`.
+
+    # TODO consider supporting filters, such as a list of specific filenames to load
 
     Parameters:
     data_directory (PosixPath):

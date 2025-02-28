@@ -7,13 +7,13 @@ import pytest
 import pprint
 
 # module under test
-from . import data_loader
+from . import data_handler
 
 TEST_DIRECTORY = PosixPath(__file__).parent / "data_loader_test_data/"
 
 
 def test_load_data_directory():
-    actual = data_loader.load_data_directory(TEST_DIRECTORY)
+    actual = data_handler.load_data_directory(TEST_DIRECTORY)
     print("actual:")
     pprint.pprint(actual)
     expected = [

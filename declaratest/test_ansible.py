@@ -25,7 +25,7 @@ import tempfile
 import ansible_runner
 
 ### local helper modules
-from . import data_loader
+from . import data_handler
 from . import methods
 
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
@@ -63,7 +63,7 @@ def generate_tests(method_name):
     test_method = getattr(methods, method_name)
     data_dir = EXPECTED_DATA_DIR / method_name
 
-    expected_data = data_loader.load_data_directory(data_dir)
+    expected_data = data_handler.load_data_directory(data_dir)
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
@@ -101,7 +101,7 @@ def generate_all_groupnames_tests():
     test_method = methods.all_groupnames
     data_dir = EXPECTED_DATA_DIR / "all_groupnames/"
 
-    expected_data = data_loader.load_data_directory(data_dir)
+    expected_data = data_handler.load_data_directory(data_dir)
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
@@ -126,7 +126,7 @@ def generate_hostname_to_groupnames_tests():
     test_method = methods.hostname_to_groupnames
     data_dir = EXPECTED_DATA_DIR / "hostname_to_groupnames/"
 
-    expected_data = data_loader.load_data_directory(data_dir)
+    expected_data = data_handler.load_data_directory(data_dir)
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
@@ -152,7 +152,7 @@ def generate_inventoryname_to_inventory_tests():
     test_method = methods.inventoryname_to_inventory
     data_dir = EXPECTED_DATA_DIR / "inventoryname_to_inventory/"
 
-    expected_data = data_loader.load_data_directory(data_dir)
+    expected_data = data_handler.load_data_directory(data_dir)
     for test_input, expected_output in expected_data:
 
         def _callable(ansible_dir):
