@@ -33,24 +33,58 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 # strings names in TEST_METHODS list represent and must identically match:
 # - methods.py function name
 # - corresponding directory name under sdf_ansible_pytest/expected_data/
-# Specifically, for each method name <method_name>, one pytest function will be generated
-# corressponding to each individual yaml file found under
-# sdf_ansible_pytest/expected_data/<method_name>/ which asserts that, given the value of the
-# "input" item in the yaml file as input, the output of the method matches the value of the "output"
-# item of the same yaml file.
-# The name of the test function will be:
-# "test_<method_name>__<input>", similar to a paramatrized pytest function.  The function can
-# also be used to generate expected data, and used interactively by importing it, eg in ipython
-# via:
-#
-# >>> from sdf_ansible_pytest.test_ansible import <function_name>
-#
 
 TEST_METHODS = [
     "all_groupnames",
     "hostname_to_groupnames",
     "inventoryname_to_inventory",
 ]
+
+
+def generate_tests(method_name):
+    """
+    Generate parametrized test methods given a simple function.
+
+     For each method name <method_name>, one pytest function will be generated
+     coressponding to each individual yaml file found under:
+         sdf_ansible_pytest/expected_data/<method_name>/
+     which asserts that:
+        - given the value of the "input" item in the yaml file as input,
+        - the output of the method matches the value of the "output" item of the same yaml file.
+
+     The name of the test function will be:
+     "test_<method_name>__<input>", similar to a paramatrized pytest function
+
+     With this approach, we have a bit more control, and the function can also be used to generate
+     expected data via switch (TODO), and used interactively by importing it, eg in ipython
+     via:
+     >>> from sdf_ansible_pytest.test_ansible import <function_name>
+    """
+    test_method = getattr(methods, method_name)
+    data_dir = EXPECTED_DATA_DIR / method_name
+
+    expected_data = data_loader.load_data_directory(data_dir)
+    for test_input, expected_output in expected_data:
+
+        def _callable(ansible_dir):
+            # note in this particular test, test_input is always None
+            actual_output = test_method(ansible_dir, test_input)
+            print(
+                "\n###########  actual output of {test_method}({test_input})#############"
+            )
+            print(actual_output)
+            print("###########  ###### #############")
+            assert actual_output == expected_output
+
+        # add callable to module namespace
+        setattr(sys.modules[__name__], f"{method_name}__{test_input}", _callable)
+
+
+# Call generate_tests() for every method_name, which will generate one test function for
+# each method_name for each expected_data file under expected_data/<method_name>
+for method_name in TEST_METHODS:
+    generate_tests(method_name)
+
 
 ### POC programatic test generators below will be removed and will be
 ### DRY programmatically generated;  ####
