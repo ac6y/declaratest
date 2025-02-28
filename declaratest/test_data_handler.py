@@ -9,7 +9,7 @@ import pprint
 # module under test
 from . import data_handler
 
-TEST_DIRECTORY = PosixPath(__file__).parent / "data_loader_test_data/"
+TEST_DIRECTORY = PosixPath(__file__).parent / "data_handler_test_data/"
 
 
 def test_load_data_directory():
