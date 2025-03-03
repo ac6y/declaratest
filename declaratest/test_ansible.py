@@ -26,7 +26,7 @@ import ansible_runner
 
 
 ### local helper modules to be pulled out into separate pkg
-from . import auto_test_gen
+from .auto_test_gen import AutoTestGen
 from . import data_handler
 
 ### domain-specific testing functions
@@ -47,6 +47,21 @@ TEST_METHODS = [
 ]
 
 
+auto_test_generator = AutoTestGen(
+    expected_data_dir=EXPECTED_DATA_DIR,
+    test_method_prefix="test_auto",
+)
+# Call generate_tests() for every method_name, to generate one test function for
+# each method_name for each expected_data file under expected_data/<method_name>
+for method in TEST_METHODS:
+    auto_test_generator.generate_tests(["ansible_dir"], method)
+
+
+###################################################################################
+# TODO
+# will pull generate_tests function below out into_test_gen.py module with class
+# for similar use, and pull that out into separate importable package
+###################################################################################
 def generate_tests(method):
     """
     Generate parametrized test methods given a simple function.

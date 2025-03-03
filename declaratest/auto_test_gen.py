@@ -5,6 +5,7 @@ Automated test generator functionality based on data structures provided by data
 ### maybe we don't always want to make pytests.. - this would just be for annotation.
 # import pytest
 
+import sys
 from pathlib import PosixPath
 from collections.abc import Callable
 from typing import List
@@ -14,37 +15,40 @@ from . import data_handler
 
 class AutoTestGen:
     def __init__(
-        *pytest_fixtures: List,
-        method: Callable = None,
+        # *pytest_fixtures: List,
+        #        method: Callable = None,
+        self,
         expected_data_dir: PosixPath = None,
         test_method_prefix: str = "test_auto",
     ):
         """
-        Initialize an AutoTestGen instance with
-        Provide any required pytest fixtures as args.
+                Initialize an AutoTestGen instance with
+                Provide any required pytest fixtures as args.
 
-        kwarg required parameters:
+                kwarg required parameters:
 
-            method (Callable[obj]->obj):
-                the method to generate tests parametrized with (input,expected_output) tuples from
-                data in the expected_data_directory.  The method must take a single input object
-                and output an expected output object.
+        #            method (Callable[obj]->obj):
+        #                the method to generate tests parametrized with (input,expected_output) tuples from
+        #                data in the expected_data_directory.  The method must take a single input object
+        #                and output an expected output object.
+        #
+                    expected_data_directory (PosixPath):
+                        a directory path, (eg one under ./expected_data/) containing 1 or more yaml files
 
-            expected_data_directory (PosixPath):
-                a directory path, (eg one under ./expected_data/) containing 1 or more yaml files
-
-        kwarg optional parameter:
-            test_method_prefix (str): default: "test_auto".
-                A string with which the automatically generated test callable functions will be
-                named
+                kwarg optional parameter:
+                    test_method_prefix (str): default: "test_auto".
+                        A string with which the automatically generated test callable functions will be
+                        named
         """
-        if not (method and expected_data_dir):
-            raise ValueError("a method and expected_data_dir kwargs are required")
-        self.method = method
+        # if not (method and expected_data_dir):
+        if expected_data_dir is None:
+            raise ValueError(
+                "an expected_data_dir PosixPath (or string) kwarg is required"
+            )
         self.expected_data_dir = expected_data_dir
         self.test_method_prefix = test_method_prefix
 
-    def generate_tests(self, method):
+    def generate_tests(self, pytest_fixtures: List[str], method):
         """
         Generate parametrized test methods given a simple function.
 
@@ -63,19 +67,40 @@ class AutoTestGen:
          via:
          >>> from sdf_ansible_pytest.test_ansible import <function_name>
         """
-        test_method = self.method
         method_name = method.__name__
-        data_dir = expected_data_dir / method_name
+        data_dir = self.expected_data_dir / method_name
         test_method_prefix = self.test_method_prefix
 
         expected_data = data_handler.load_data_directory(data_dir)
         for test_input, expected_output in expected_data:
 
-            def _callable(*pytest_fixtures):
+            def _callable(
+                pytest_fixtures: List[str] = None, test_method: Callable = None
+            ):
                 f"""
                 Test that {test_method} called with {test_input} results in expected output.
+
+                Pass in any required pytest fixtures names (str) as positional args.
+
+                Pass in the required test_method callable as a kwarg.
+
+                kwarg required parameters:
+
+                    test_method (Callable[obj]->obj):
+                        the method to generate tests parametrized with (input,expected_output) tuples from
+                        data in the expected_data_directory.  The method must take a single input object
+                        and output an expected output object.
                 """
-                actual_output = test_method(*pytest_fixtures, test_input)
+                if test_method is None:
+                    raise ValueError(
+                        "an expected_data_dir PosixPath (or string) kwarg is required"
+                    )
+
+                fixtures = [
+                    sys.modules[__name__][fixture] for fixture in pytest_fixtures
+                ]
+                actual_output = test_method(*fixtures, test_input)
+
                 print(
                     "\n########  actual output of {test_method}({test_input})##########"
                 )
