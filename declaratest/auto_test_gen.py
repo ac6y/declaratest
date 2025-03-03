@@ -2,22 +2,49 @@
 Automated test generator functionality based on data structures provided by data_handler.py.
 """
 
+### maybe we don't always want to make pytests.. - this would just be for annotation.
+# import pytest
+
 from pathlib import PosixPath
 from collections.abc import Callable
+from typing import List
 
 from . import data_handler
 
 
 class AutoTestGen:
     def __init__(
-        *pytest_fixtures, method: Callable = None, expected_data_dir: PosixPath = None
+        *pytest_fixtures: List,
+        method: Callable = None,
+        expected_data_dir: PosixPath = None,
+        test_method_prefix: str = "test_auto",
     ):
+        """
+        Initialize an AutoTestGen instance with
+        Provide any required pytest fixtures as args.
+
+        kwarg required parameters:
+
+            method (Callable[obj]->obj):
+                the method to generate tests parametrized with (input,expected_output) tuples from
+                data in the expected_data_directory.  The method must take a single input object
+                and output an expected output object.
+
+            expected_data_directory (PosixPath):
+                a directory path, (eg one under ./expected_data/) containing 1 or more yaml files
+
+        kwarg optional parameter:
+            test_method_prefix (str): default: "test_auto".
+                A string with which the automatically generated test callable functions will be
+                named
+        """
         if not (method and expected_data_dir):
             raise ValueError("a method and expected_data_dir kwargs are required")
         self.method = method
         self.expected_data_dir = expected_data_dir
+        self.test_method_prefix = test_method_prefix
 
-    def generate_tests(method):
+    def generate_tests(self, method):
         """
         Generate parametrized test methods given a simple function.
 
@@ -36,9 +63,10 @@ class AutoTestGen:
          via:
          >>> from sdf_ansible_pytest.test_ansible import <function_name>
         """
-        test_method = method
+        test_method = self.method
         method_name = method.__name__
         data_dir = expected_data_dir / method_name
+        test_method_prefix = self.test_method_prefix
 
         expected_data = data_handler.load_data_directory(data_dir)
         for test_input, expected_output in expected_data:
@@ -58,6 +86,6 @@ class AutoTestGen:
             # add callable to module namespace
             setattr(
                 sys.modules[__name__],
-                f"test_dyn_{method_name}__{test_input}",
+                f"{test_method_prefix}_{method_name}__{test_input}",
                 _callable,
             )
