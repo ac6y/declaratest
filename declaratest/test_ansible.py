@@ -28,6 +28,8 @@ import ansible_runner
 from . import data_handler
 from . import methods
 
+from .methods import all_groupnames, hostname_to_groupnames, inventoryname_to_inventory
+
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
 # strings names in TEST_METHODS list represent and must identically match:
@@ -35,17 +37,17 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 # - corresponding directory name under sdf_ansible_pytest/expected_data/
 
 TEST_METHODS = [
-    "all_groupnames",
-    "hostname_to_groupnames",
-    "inventoryname_to_inventory",
+    all_groupnames,
+    hostname_to_groupnames,
+    inventoryname_to_inventory,
 ]
 
 
-def generate_tests(method_name):
+def generate_tests(method):
     """
     Generate parametrized test methods given a simple function.
 
-     For each method name <method_name>, one pytest function will be generated
+     For the provided method <method>, one pytest function will be generated
      coressponding to each individual yaml file found under:
          sdf_ansible_pytest/expected_data/<method_name>/
      which asserts that:
@@ -60,7 +62,8 @@ def generate_tests(method_name):
      via:
      >>> from sdf_ansible_pytest.test_ansible import <function_name>
     """
-    test_method = getattr(methods, method_name)
+    test_method = method
+    method_name = method.__name__
     data_dir = EXPECTED_DATA_DIR / method_name
 
     expected_data = data_handler.load_data_directory(data_dir)
