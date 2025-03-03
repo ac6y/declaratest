@@ -24,8 +24,12 @@ import tempfile
 
 import ansible_runner
 
-### local helper modules
+
+### local helper modules to be pulled out into separate pkg
+from . import auto_test_gen
 from . import data_handler
+
+### domain-specific testing functions
 from . import methods
 
 from .methods import all_groupnames, hostname_to_groupnames, inventoryname_to_inventory
