@@ -51,27 +51,28 @@ TEST_METHODS = [
     inventoryname_to_inventory,
 ]
 
+
 ###################################################################################
 # TODO
 # Fix this so we can pull out AutoTestGen successfully!
 ###################################################################################
-
-auto_test_generator = AutoTestGen(
-    pytest_fixtures=PYTEST_FIXTURES,
-    expected_data_dir=EXPECTED_DATA_DIR,
-    test_method_prefix="test_auto",
-)
-# Call generate_tests() for every method_name, to generate one test function for
-# each method_name for each expected_data file under expected_data/<method_name>
-for method in TEST_METHODS:
-
-    return_dict = auto_test_generator.generate_tests(PYTEST_FIXTURES, method)
-    # add callable to module namespace
-
-    for method_name, method_callable in return_dict.items():
-        setattr(sys.modules[__name__], method_name, method_callable)
-
-
+#
+# auto_test_generator = AutoTestGen(
+#    pytest_fixtures=PYTEST_FIXTURES,
+#    expected_data_dir=EXPECTED_DATA_DIR,
+#    test_method_prefix="test_auto",
+# )
+## Call generate_tests() for every method_name, to generate one test function for
+## each method_name for each expected_data file under expected_data/<method_name>
+# for method in TEST_METHODS:
+#
+#    return_dict = auto_test_generator.generate_tests(PYTEST_FIXTURES, method)
+#    # add callable to module namespace
+#
+#    for method_name, method_callable in return_dict.items():
+#        setattr(sys.modules[__name__], method_name, method_callable)
+#
+#
 ###################################################################################
 # TODO
 # will pull generate_tests function below out into_test_gen.py module with class
