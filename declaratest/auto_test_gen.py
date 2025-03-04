@@ -108,9 +108,23 @@ class AutoTestGen:
                 print("###########  ###### #############")
                 assert actual_output == expected_output
 
-            # add callable to module namespace
-            setattr(
-                sys.modules[__name__],
-                f"{test_method_prefix}_{method_name}__{test_input}",
-                _callable,
-            )
+            # TODO
+            # - finish namespace manipulation from within class method via pep-3155 (>=py3.3)
+            # - determine best way to pass through pytest fixtures, eg
+            #        - by ref after import conftest?
+            #        - by name string ?
+            #        - by obj ref after import conftest?
+            #        - by magic pytest import reference like usual from within the generated
+            #          callable (ie like the demo generator we're removing from test_ansible)?
+
+            # https://peps.python.org/pep-3155/
+            # __qualname__
+
+            #            # add callable to module namespace
+            #            setattr(
+            #                sys.modules[__name__],
+            #                f"{test_method_prefix}_{method_name}__{test_input}",
+            #                _callable,
+            #            )
+
+            print(type(self).__qualname__)
