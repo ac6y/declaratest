@@ -31,7 +31,13 @@ from . import data_handler
 ### domain-specific testing functions
 from . import methods
 
-from .methods import all_groupnames, hostname_to_groupnames, inventoryname_to_inventory
+from .methods import (
+    all_groups,
+    all_groupnames,
+    groupname_to_hostnames,
+    hostname_to_groupnames,
+    inventoryname_to_inventory,
+)
 
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
@@ -40,7 +46,9 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 # - corresponding directory name under sdf_ansible_pytest/expected_data/
 
 TEST_METHODS = [
+    all_groups,
     all_groupnames,
+    groupname_to_hostnames,
     hostname_to_groupnames,
     inventoryname_to_inventory,
 ]

@@ -67,3 +67,7 @@ In [3]: test_ansible.auto_test_generator.generate_tests(["ansible_dir"], test_an
 test_auto_hostname_to_groupnames__testing
 Out[3]: {}
 
+
+
+# use json callback for pure json ansible binary stdout
+ANSIBLE_LOAD_CALLBACK_PLUGINS=1 ANSIBLE_STDOUT_CALLBACK=json ANSIBLE_BIN_ANSIBLE_CALLBACKS=1 ansible testing -m debug -a var=group_names

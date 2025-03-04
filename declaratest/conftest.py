@@ -18,6 +18,10 @@ def ansible_dir() -> PosixPath:
     """
     Fixture: Main ansible root directory
     """
+    # set Ansible callback env vars to produce pure json on stdout
+    os.environ["ANSIBLE_LOAD_CALLBACK_PLUGINS"] = "True"
+    os.environ["ANSIBLE_STDOUT_CALLBACK"] = "json"
+    os.environ["ANSIBLE_BIN_ANSIBLE_CALLBACKS"] = "True"
     return ANSIBLE_DIR_PATH
 
 
