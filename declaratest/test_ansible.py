@@ -88,7 +88,7 @@ def generate_tests(method):
             print(
                 f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
             )
-            print(actual_output)
+            pprint.pprint(actual_output)
             print("###########  ###### #############")
             assert actual_output == expected_output
 

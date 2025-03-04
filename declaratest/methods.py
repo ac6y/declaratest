@@ -77,7 +77,7 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)
+    return extract_task_0_result(res.stdout)["hosts"]["localhost"]
 
 
 def all_groups(ansible_dir: PosixPath, input: NoneType = None):
