@@ -54,7 +54,14 @@ auto_test_generator = AutoTestGen(
 # Call generate_tests() for every method_name, to generate one test function for
 # each method_name for each expected_data file under expected_data/<method_name>
 for method in TEST_METHODS:
-    auto_test_generator.generate_tests(["ansible_dir"], method)
+    return_dict = auto_test_generator.generate_tests(["ansible_dir"], method)
+    # add callable to module namespace
+
+    for method_name, method_callable in return_dict.items():
+        setattr(sys.modules[__name__], method_name, method_callable)
+        print("########################### auto_test_generator output methods #####")
+        print(method_name)
+        print("########################### auto_test_generator output methods #####")
 
 
 ###################################################################################
@@ -93,7 +100,9 @@ def generate_tests(method):
             Test that {test_method} called with {test_input} results in expected output.
             """
             actual_output = test_method(ansible_dir, test_input)
-            print("\n########  actual output of {test_method}({test_input})##########")
+            print(
+                f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
+            )
             print(actual_output)
             print("###########  ###### #############")
             assert actual_output == expected_output
