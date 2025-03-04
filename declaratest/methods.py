@@ -49,7 +49,7 @@ def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)
+    return extract_task_0_result(res.stdout)['hosts']
 
 
 def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
