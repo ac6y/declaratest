@@ -50,3 +50,20 @@ make pip
 source .venv/bin/activate
 ipython
 from sdf_ansible_ppytest import test_ansible
+
+
+
+# debug class based generator
+In [1]: from sdf_ansible_pytest import test_ansible
+test_auto_all_groupnames__None
+test_auto_hostname_to_groupnames__testing
+test_auto_inventoryname_to_inventory__testing
+
+In [2]: test_ansible.auto_test_generator.expected_data_dir
+Out[2]: PosixPath('/sdf/home/m/mokun/code/sdf-ansible/sdf_ansible_pytest/expected_data')
+
+In [3]: test_ansible.auto_test_generator.generate_tests(["ansible_dir"], test_ansible.hostname_to_group
+   ...: names)
+test_auto_hostname_to_groupnames__testing
+Out[3]: {}
+

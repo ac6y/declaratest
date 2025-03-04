@@ -34,6 +34,11 @@ from . import methods
 
 from .methods import all_groupnames, hostname_to_groupnames, inventoryname_to_inventory
 
+# TODO determine best way to pass fixtures to test generator
+from .conftest import ansible_dir
+
+FIXTURES = [ansible_dir]
+
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 
 # strings names in TEST_METHODS list represent and must identically match:
@@ -46,6 +51,10 @@ TEST_METHODS = [
     inventoryname_to_inventory,
 ]
 
+###################################################################################
+# TODO
+# Fix this so we can pull out AutoTestGen successfully!
+###################################################################################
 
 auto_test_generator = AutoTestGen(
     expected_data_dir=EXPECTED_DATA_DIR,
@@ -54,14 +63,12 @@ auto_test_generator = AutoTestGen(
 # Call generate_tests() for every method_name, to generate one test function for
 # each method_name for each expected_data file under expected_data/<method_name>
 for method in TEST_METHODS:
-    return_dict = auto_test_generator.generate_tests(["ansible_dir"], method)
+
+    return_dict = auto_test_generator.generate_tests(ansible_dir, method)
     # add callable to module namespace
 
     for method_name, method_callable in return_dict.items():
         setattr(sys.modules[__name__], method_name, method_callable)
-        print("########################### auto_test_generator output methods #####")
-        print(method_name)
-        print("########################### auto_test_generator output methods #####")
 
 
 ###################################################################################

@@ -62,6 +62,15 @@ class AutoTestGen:
          The name of the test function will be:
          "test_<method_name>__<input>", similar to a paramatrized pytest function
 
+        Pass in the required test_method callable as a kwarg.
+
+        kwarg required parameters:
+
+            method (Callable[obj]->obj):
+                the method to generate tests parametrized with (input,expected_output) tuples from
+                data in the expected_data_directory.  The method must take a single input object
+                and output an expected output object.
+
          With this approach, we have a bit more control, and the function can also be used to generate
          expected data via switch (TODO), and used interactively by importing it, eg in ipython
          via:
@@ -78,35 +87,20 @@ class AutoTestGen:
 
         for test_input, expected_output in expected_data:
 
-            def _callable(
-                pytest_fixtures: List[str] = None, test_method: Callable = None
-            ):
+            def _callable(pytest_fixtures: List[str] = None):
                 f"""
-                Test that {test_method} called with {test_input} results in expected output.
+                Test that {method.__name__} called with {test_input} results in expected output.
 
                 Pass in any required pytest fixtures names (str) as positional args.
 
-                Pass in the required test_method callable as a kwarg.
-
-                kwarg required parameters:
-
-                    test_method (Callable[obj]->obj):
-                        the method to generate tests parametrized with (input,expected_output) tuples from
-                        data in the expected_data_directory.  The method must take a single input object
-                        and output an expected output object.
                 """
-                if test_method is None:
-                    raise ValueError(
-                        "an expected_data_dir PosixPath (or string) kwarg is required"
-                    )
-
-                fixtures = [
-                    sys.modules[__name__][fixture] for fixture in pytest_fixtures
-                ]
-                actual_output = test_method(*fixtures, test_input)
+                if pytest_fixtures:
+                    actual_output = method(*pytest_fixtures, test_input)
+                else:
+                    actual_output = method(test_input)
 
                 print(
-                    f"\n########  actual output of {test_method}({test_input})##########"
+                    f"\n########  actual output of {method_name}({test_input})##########"
                 )
                 print(actual_output)
                 print("###########  ###### #############")
@@ -131,11 +125,6 @@ class AutoTestGen:
                 #                _callable,
                 #            )
 
-                # TODO just for testing
-                return_dict[f"{test_method_prefix}_{method_name}__{test_input}"] = (
-                    _callable
-                )
-
-            # print(type(self).__qualname__)
-            print(f"{test_method_prefix}_{method_name}__{test_input}")
+            # TODO just for testing until we decide if/how to auto-add to the test module namespace
+            return_dict[f"{test_method_prefix}_{method_name}__{test_input}"] = _callable
         return return_dict
