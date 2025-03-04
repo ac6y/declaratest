@@ -75,6 +75,7 @@ class AutoTestGen:
         test_method_prefix = self.test_method_prefix
 
         expected_data = data_handler.load_data_directory(data_dir)
+
         for test_input, expected_output in expected_data:
 
             def _callable(
@@ -105,7 +106,7 @@ class AutoTestGen:
                 actual_output = test_method(*fixtures, test_input)
 
                 print(
-                    "\n########  actual output of {test_method}({test_input})##########"
+                    f"\n########  actual output of {test_method}({test_input})##########"
                 )
                 print(actual_output)
                 print("###########  ###### #############")
@@ -129,12 +130,12 @@ class AutoTestGen:
                 #                f"{test_method_prefix}_{method_name}__{test_input}",
                 #                _callable,
                 #            )
+
                 # TODO just for testing
                 return_dict[f"{test_method_prefix}_{method_name}__{test_input}"] = (
                     _callable
                 )
 
             # print(type(self).__qualname__)
-            print(type(self).__qualname__)
             print(f"{test_method_prefix}_{method_name}__{test_input}")
-            return return_dict
+        return return_dict
