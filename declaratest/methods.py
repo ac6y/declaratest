@@ -36,6 +36,7 @@ def extract_task_0_result(ansible_raw_json_output: str) -> object:
     raw_obj_str = ansible_raw_json_output.decode()
     raw_obj = json.loads(raw_obj_str)
     ret_val = raw_obj["plays"][0]["tasks"][0]
+    return ret_val
 
 
 def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
