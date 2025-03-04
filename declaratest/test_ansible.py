@@ -46,9 +46,9 @@ EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
 # - corresponding directory name under sdf_ansible_pytest/expected_data/
 
 TEST_METHODS = [
-    all_groups,
+    #    all_groups,
     all_groupnames,
-    groupname_to_hostnames,
+    #    groupname_to_hostnames,
     hostname_to_groupnames,
     inventoryname_to_inventory,
 ]

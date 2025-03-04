@@ -15,6 +15,29 @@ from types import NoneType
 import ansible_runner
 
 
+def extract_task_0_result(ansible_raw_json_output: str) -> object:
+    """
+    Parse raw Ansible json stdout and return only the first item of "tasks"l result list.
+
+    Paramameters:
+    ansible_json_output (str):
+        Raw Ansible string representation of json object.
+        Expected format matches the output of ansible binary calls when the env vars
+            ANSIBLE_LOAD_CALLBACK_PLUGINS = "True"
+            ANSIBLE_STDOUT_CALLBACK = "json"
+            ANSIBLE_BIN_ANSIBLE_CALLBACKS= "True"
+        have been set.
+
+    Returns:
+    decoded object:
+        object decoded from the first object of the list in the value of the "tasks" item from
+        the first object in the value of the "plays" item.
+    """
+    raw_obj_str = ansible_raw_json_output.decode()
+    raw_obj = json.loads(raw_obj_str)
+    ret_val = raw_obj["plays"][0]["tasks"][0]
+
+
 def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
     """
     Given an ansible directory and a hostname, output groupnames to which the hostname belongs.
@@ -25,7 +48,7 @@ def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout.decode()
+    return extract_task_0_result(res.stdout)
 
 
 def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
@@ -36,7 +59,7 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
         ["ansible", groupname, "--list-hosts"], capture_output=True, cwd=ansible_dir
     )
     res.check_returncode()
-    return res.stdout.decode()
+    return extract_task_0_result(res.stdout)
 
 
 def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
@@ -53,7 +76,7 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout.decode()
+    return extract_task_0_result(res.stdout)
 
 
 def all_groups(ansible_dir: PosixPath, input: NoneType = None):
@@ -70,7 +93,7 @@ def all_groups(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return res.stdout.decode()
+    return extract_task_0_result(res.stdout)
 
 
 # not sure this is useful or needed?  May not provide any more info than the inventory file itself.
