@@ -98,7 +98,6 @@ class AutoTestGen:
                 Pass in any required pytest fixtures names (str) as positional args.
 
                 """
-                # TODO debug why fixtures aren't coming through
                 if self.pytest_fixtures:
                     actual_output = method(*self.pytest_fixtures, test_input)
                 else:
