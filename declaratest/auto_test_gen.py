@@ -15,9 +15,9 @@ from . import data_handler
 
 class AutoTestGen:
     def __init__(
-        # *pytest_fixtures: List,
         #        method: Callable = None,
         self,
+        pytest_fixtures: List[Callable] = None,
         expected_data_dir: PosixPath = None,
         test_method_prefix: str = "test_auto",
     ):
@@ -45,10 +45,14 @@ class AutoTestGen:
             raise ValueError(
                 "an expected_data_dir PosixPath (or string) kwarg is required"
             )
+        if not pytest_fixtures:
+            self.pytest_fixtures = []
+        else:
+            self.pytest_fixtures = pytest_fixtures
         self.expected_data_dir = expected_data_dir
         self.test_method_prefix = test_method_prefix
 
-    def generate_tests(self, pytest_fixtures: List[str], method):
+    def generate_tests(self, pytest_fixtures: List, method):
         """
         Generate parametrized test methods given a simple function.
 
@@ -87,15 +91,16 @@ class AutoTestGen:
 
         for test_input, expected_output in expected_data:
 
-            def _callable(pytest_fixtures: List[str] = None):
+            def _callable():
                 f"""
                 Test that {method.__name__} called with {test_input} results in expected output.
 
                 Pass in any required pytest fixtures names (str) as positional args.
 
                 """
-                if pytest_fixtures:
-                    actual_output = method(*pytest_fixtures, test_input)
+                # TODO debug why fixtures aren't coming through
+                if self.pytest_fixtures:
+                    actual_output = method(*self.pytest_fixtures, test_input)
                 else:
                     actual_output = method(test_input)
 
