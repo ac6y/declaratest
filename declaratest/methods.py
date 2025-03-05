@@ -33,8 +33,10 @@ def extract_task_0_result(ansible_raw_json_output: str) -> object:
 
     Returns:
     decoded object:
-        object decoded from the first object of the list in the value of the "tasks" item from
+        Object decoded from the first object of the list in the value of the "tasks" item from
         the first object in the value of the "plays" item.
+
+        The object will generally be a dict or a list.
     """
     raw_obj_str = ansible_raw_json_output.decode()
     raw_obj = json.loads(raw_obj_str)
@@ -42,9 +44,33 @@ def extract_task_0_result(ansible_raw_json_output: str) -> object:
     return ret_val
 
 
-def process_data_obj(data_object: object) -> object:
+def recursively_sort_all_lists(data_dict: dict) -> dict:
     """
-    Applies general required conditioning of expected ansible response objects.
+    Sorts recursively and modifies in-place all lists found in values of a dict or sub-dict values
+    to eliminate issues caused by irrelevant nondeterministic ordering.
+
+    The data_dict is modified in place and is also returned.
+
+    If Ansible is ever expected to return objects of depth > {sys.getrecursionlimit()},
+    this will need to be re-implemented non-recursively, or sys.setrecursionlimit() will
+    need to be set appropriately for the expected environment.
+
+    On Python 3.12 on an iana node on 2025-03-04, sys.getrecursionlimit() == 3000.
+    """
+    for key, value in data_dict.items():
+        if type(value) is list:
+            data_dict[key] = sorted(value)
+        if type(value) is dict:
+            recursively_sort_all_lists(value)
+
+    return data_dict
+
+
+def process_data_dict(data_dict: dict) -> dict:
+    """
+    Applies general required conditioning functions in-place to expected ansible response objects
+    decoded from json stdout output.
+
     Functionality to correct non-deterministic behavior should be added here as needed,
     with a brief explanation of why it's required.
 
@@ -55,6 +81,7 @@ def process_data_obj(data_object: object) -> object:
         - Convert all lists to sets (Ansible seems to return json arrays in
           nondetermistic ordering
     """
+    recursively_sort_all_lists(data_dict)
 
 
 ##################################################################################################
@@ -76,7 +103,9 @@ def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)["hosts"]
+    return_obj = extract_task_0_result(res.stdout)["hosts"]
+    process_data_dict(return_obj)
+    return return_obj
 
 
 def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
@@ -87,7 +116,9 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
         ["ansible", groupname, "--list-hosts"], capture_output=True, cwd=ansible_dir
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)
+    return_obj = extract_task_0_result(res.stdout)
+    process_data_dict(return_obj)
+    return return_obj
 
 
 def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
@@ -104,7 +135,9 @@ def all_groupnames(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)["hosts"]["localhost"]
+    return_obj = extract_task_0_result(res.stdout)["hosts"]["localhost"]
+    process_data_dict(return_obj)
+    return return_obj
 
 
 def all_groups(ansible_dir: PosixPath, input: NoneType = None):
@@ -121,7 +154,9 @@ def all_groups(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return extract_task_0_result(res.stdout)
+    return_obj = extract_task_0_result(res.stdout)
+    process_data_dict(return_obj)
+    return return_obj
 
 
 # not sure this is useful or needed?  May not provide any more info than the inventory file itself.
@@ -137,4 +172,6 @@ def inventoryname_to_inventory(ansible_dir: PosixPath, inventory_name: str):
         inventories=[inventories_path.as_posix()],
     )
 
-    return json.loads(res[0])
+    return_obj = json.loads(res[0])
+    process_data_dict(return_obj)
+    return return_obj

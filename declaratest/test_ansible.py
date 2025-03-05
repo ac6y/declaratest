@@ -81,6 +81,8 @@ def generate_tests(method):
     expected_data_dir = EXPECTED_DATA_DIR / method_name
     expected_data = data_handler.load_data_directory(expected_data_dir)
 
+    # process expected_data for determinism
+
     # starting index for prefix of actual output filenames like 0.yaml
     filename_index = 0
     for test_input, expected_output in expected_data:
