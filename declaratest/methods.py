@@ -15,6 +15,9 @@ from types import NoneType
 import ansible_runner
 
 
+### helper functions ###
+
+
 def extract_task_0_result(ansible_raw_json_output: str) -> object:
     """
     Parse raw Ansible json stdout and return only the first item of "tasks"l result list.
@@ -37,6 +40,30 @@ def extract_task_0_result(ansible_raw_json_output: str) -> object:
     raw_obj = json.loads(raw_obj_str)
     ret_val = raw_obj["plays"][0]["tasks"][0]
     return ret_val
+
+
+def process_data_obj(data_object: object) -> object:
+    """
+    Applies general required conditioning of expected ansible response objects.
+    Functionality to correct non-deterministic behavior should be added here as needed,
+    with a brief explanation of why it's required.
+
+    Test methods defined below must invoke this themselves when needed to guarantee that
+    they remain pure functions of the input parameter and the content of the ansible directory
+
+    Current functionality:
+        - Convert all lists to sets (Ansible seems to return json arrays in
+          nondetermistic ordering
+    """
+
+
+##################################################################################################
+### Define test methods that will be automatically parametrized with (input, expected_output)    #
+### from data in expected_data/<test_method_name>/*.yaml                                         #
+###                                                                                              #
+### All methods must be pure (deterministic) functions of the content of the ansible_dir and     #
+### their input parameter and their input parameter object(s)                                    #
+##################################################################################################
 
 
 def hostname_to_groupnames(ansible_dir: PosixPath, hostname: str):
