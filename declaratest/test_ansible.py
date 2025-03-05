@@ -102,6 +102,8 @@ def generate_tests(method):
                     PosixPath to write actual output to (regardless whether it matches
                     expected output.  To suppress writing output, set actual_output_data
                     to None or False
+                filename_index (int): default 0.  Files written will have filenames like
+                    <filename_index>.yaml 
             """
             actual_output = test_method(ansible_dir, test_input)
             print(
@@ -118,9 +120,10 @@ def generate_tests(method):
                     actual_dataset, actual_output_data_dir, file_index=filename_index
                 )
                 print(f"###### data written to {actual_data_dir}/{filename_index}.yaml")
-                filename_index += 1
 
             assert actual_output == expected_output
+
+        filename_index += 1
 
         # add callable to module namespace
         setattr(
