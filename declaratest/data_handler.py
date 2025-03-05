@@ -10,6 +10,7 @@ from contextlib import ExitStack
 import os
 from pathlib import Path, PosixPath
 import yaml
+import json
 
 
 def load_data_directory(data_directory: PosixPath) -> list[tuple]:
@@ -76,7 +77,7 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
 
 
 def dump_data_directory(
-    data_set: list[tuple], data_directory: PosixPath, file_index=0
+    data_set: list[tuple], data_directory: PosixPath, file_index=0, format_option="json"
 ) -> None:
     """
     Inverse of load_data_directory function.  Formats and writes yaml files as described in
@@ -88,11 +89,20 @@ def dump_data_directory(
         - If the path does not exist, the directory will be created
     file_index (int): default 0.  Files written will have filenames like 0.yaml starting at the
         provided index.
+    format_option (str): default 'json'.  Specify 'yaml' for regular yaml output.  We may
+        add additional options or formatter functions depending on needs/use-cases as described
+        below
 
     Writes files to data_directory/{n}.yaml where {n} starts at 0 and increments per item
     in data_set.
 
     TODO: If output  is a data structure, write it represented in pretty-printt format
+    TODO: Decide if we want a pure yaml format of some style, pure json, or if there's
+          a need for the fancier format considered initially (where primary keys are yaml
+          and multi-dimensional return objects are expressed in json compatible format)
+          We may no longer need this since we decided to standardize on using json callbacks
+          for all ansible calls, which should eliminate the need for representing large string
+          blocks in a readable format, which was one of the use cases for the fancy format.
 
     Returns: None
 
@@ -105,7 +115,18 @@ def dump_data_directory(
         i = file_index
         for input, output in data_set:
             yaml_data = {"input": input, "output": output}
-            yaml.dump(
-                yaml_data, stack.enter_context(open(data_directory / f"{i}.yaml", "wt"))
-            )
+
+            if format_option == "json":
+                json.dump(
+                    yaml_data,
+                    stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
+                    sort_keys=True,
+                    indent=4,
+                )
+
+            elif format_option == "yaml":
+                json.dump(
+                    yaml_data,
+                    stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
+                )
             i += 1
