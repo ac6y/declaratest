@@ -113,7 +113,7 @@ def generate_tests(method):
 
             # write actual_dataset unless suppressed
             if actual_output_data_dir:
-                actual_dataset = [(input, actual_output)]
+                actual_dataset = [(test_input, actual_output)]
                 data_handler.dump_data_directory(
                     actual_dataset, actual_output_data_dir, file_index=filename_index
                 )
