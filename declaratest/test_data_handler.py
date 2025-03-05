@@ -68,6 +68,7 @@ def test_load_data_directory():
 # TODO also test claimed behavior of dump_data_directory():
 #
 #        - If the path does not exist, the directory will be created
+#        - behavior with format_options 'json', 'yaml'
 
 
 @pytest.mark.xfail(

@@ -158,7 +158,7 @@ def all_groups(ansible_dir: PosixPath, input: NoneType = None):
         cwd=ansible_dir,
     )
     res.check_returncode()
-    return_obj = extract_task_0_result(res.stdout)
+    return_obj = extract_task_0_result(res.stdout)["hosts"]["localhost"]
     process_data_dict(return_obj)
     return return_obj
 
