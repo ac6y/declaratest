@@ -49,7 +49,9 @@ def recursively_sort_all_lists(data_dict: dict) -> dict:
     Sorts recursively and modifies in-place all lists found in values of a dict or sub-dict values
     to eliminate issues caused by irrelevant nondeterministic ordering.
 
-    The data_dict is modified in place and is also returned.
+    The data_dict is modified in place.
+
+    No value is returned.
 
     If Ansible is ever expected to return objects of depth > {sys.getrecursionlimit()},
     this will need to be re-implemented non-recursively, or sys.setrecursionlimit() will
@@ -63,19 +65,21 @@ def recursively_sort_all_lists(data_dict: dict) -> dict:
         if type(value) is dict:
             recursively_sort_all_lists(value)
 
-    return data_dict
-
 
 def process_data_dict(data_dict: dict) -> dict:
     """
-    Applies general required conditioning functions in-place to expected ansible response objects
-    decoded from json stdout output.
+    Applies general required conditioning functions in-place to a dictionary such as that
+    constructed from the response object decoded from json stdout of an ansible command.
 
     Functionality to correct non-deterministic behavior should be added here as needed,
     with a brief explanation of why it's required.
 
     Test methods defined below must invoke this themselves when needed to guarantee that
     they remain pure functions of the input parameter and the content of the ansible directory
+
+    The data_dict is modified in place.
+
+    No value is returned.
 
     Current functionality:
         - Convert all lists to sets (Ansible seems to return json arrays in
