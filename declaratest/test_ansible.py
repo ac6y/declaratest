@@ -85,14 +85,20 @@ def generate_tests(method):
     filename_index = 0
     for test_input, expected_output in expected_data:
 
+        #####################################################################################
+        #  This is the actual test function. It will be given a name and added to the       #
+        #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
+        #  and from which it can be used interactively from a python repl.                  #
+        #####################################################################################
         def _callable(
             ansible_dir,
             actual_output_data_dir=actual_data_dir,
-            filename_index=filename_index,
+            output_filename_index=filename_index,
         ):
             f"""
             Test that {test_method} called with {test_input} results in expected output.
-            Writes actual data to actual_output_data param, default {actual_data_dir}
+            Writes actual data to actual_output_data param, default {actual_data_dir}.
+            To suppress writing of data, set actual_output_data_dir=None
 
             Parameters:
                 ansible_dir (pytest_fixture):
@@ -102,8 +108,8 @@ def generate_tests(method):
                     PosixPath to write actual output to (regardless whether it matches
                     expected output.  To suppress writing output, set actual_output_data
                     to None or False
-                filename_index (int): default 0.  Files written will have filenames like
-                    <filename_index>.yaml 
+                output_filename_index (int): default {filename_index}.  Files written will have
+                    filenames like <filename_index>.yaml 
             """
             actual_output = test_method(ansible_dir, test_input)
             print(
