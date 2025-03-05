@@ -65,6 +65,44 @@ def test_load_data_directory():
     assert actual == expected
 
 
+# TODO also test claimed behavior of dump_data_directory():
+#
+#        - If the path does not exist, the directory will be created
+
+
+@pytest.mark.xfail(
+    reason="need to resolve data_handler.dump_data_directory() yaml representation format"
+)
+def test_dump_data_directory_with_file_index_101():
+    """
+    Test dump_data_directory call with list of data structures with param file_index=101.
+    Assert that call results in directory being written with expected set of files.
+    """
+    test_data = TEST_DATA_STRUCTURE
+    test_directory = PosixPath(tempfile.gettempdir())
+
+    expected_test_file_101_yaml = TEST_FILE_0_YAML
+    expected_test_file_102_yaml = TEST_FILE_1_YAML
+
+    data_handler.dump_data_directory(test_data, test_directory)
+
+    with open(test_directory / "101.yaml", "r") as f:
+        actual_test_file_101_yaml = f.read()
+    with open(test_directory / "102.yaml", "r") as f:
+        actual_test_file_102_yaml = f.read()
+
+    print("\n###########  actual_test_file_101_yaml  #############")
+    pprint.pprint(actual_test_file_101_yaml)
+    print("###########  ###### #############")
+
+    print("\n###########  actual_test_file_102_yaml  #############")
+    pprint.pprint(actual_test_file_102_yaml)
+    print("###########  ###### #############")
+
+    assert actual_test_file_101_yaml == expected_test_file_101_yaml
+    assert actual_test_file_102_yaml == expected_test_file_102_yaml
+
+
 @pytest.mark.xfail(
     reason="need to resolve data_handler.dump_data_directory() yaml representation format"
 )

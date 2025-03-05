@@ -40,6 +40,7 @@ from .methods import (
 )
 
 EXPECTED_DATA_DIR = files("sdf_ansible_pytest").joinpath("expected_data/")
+ACTUAL_DATA_DIR = files("sdf_ansible_pytest").joinpath("actual_data/")
 
 # names of TEST_METHODS list represent and must identically match:
 # - methods.py function name
@@ -75,21 +76,50 @@ def generate_tests(method):
     """
     test_method = method
     method_name = method.__name__
-    data_dir = EXPECTED_DATA_DIR / method_name
 
-    expected_data = data_handler.load_data_directory(data_dir)
+    actual_data_dir = ACTUAL_DATA_DIR / method_name
+    expected_data_dir = EXPECTED_DATA_DIR / method_name
+    expected_data = data_handler.load_data_directory(expected_data_dir)
+
+    # starting index for prefix of actual output filenames like 0.yaml
+    filename_index = 0
     for test_input, expected_output in expected_data:
 
-        def _callable(ansible_dir):
+        def _callable(
+            ansible_dir,
+            actual_output_data_dir=actual_data_dir,
+            filename_index=filename_index,
+        ):
             f"""
             Test that {test_method} called with {test_input} results in expected output.
+            Writes actual data to actual_output_data param, default {actual_data_dir}
+
+            Parameters:
+                ansible_dir (pytest_fixture):
+                    pytest fixture that sets env vars and yield a
+                    PosixPath to the ansible directory
+                actual_output_data_dir (PosixPath):
+                    PosixPath to write actual output to (regardless whether it matches
+                    expected output.  To suppress writing output, set actual_output_data
+                    to None or False
             """
             actual_output = test_method(ansible_dir, test_input)
             print(
                 f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
             )
             pprint.pprint(actual_output)
+
             print("###########  ###### #############")
+
+            # write actual_dataset unless suppressed
+            if actual_output_data_dir:
+                actual_dataset = [(input, actual_output)]
+                data_handler.dump_data_directory(
+                    actual_dataset, actual_output_data_dir, file_index=filename_index
+                )
+                print(f"###### data written to {actual_data_dir}/{filename_index}.yaml")
+                filename_index += 1
+
             assert actual_output == expected_output
 
         # add callable to module namespace

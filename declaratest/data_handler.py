@@ -75,7 +75,9 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     return [(f["input"], f["output"]) for f in files]
 
 
-def dump_data_directory(data_set: list[tuple], data_directory: PosixPath) -> None:
+def dump_data_directory(
+    data_set: list[tuple], data_directory: PosixPath, file_index=0
+) -> None:
     """
     Inverse of load_data_directory function.  Formats and writes yaml files as described in
     load_data_directory.__docstring__ given a list of 2-tuples of form (input, output)
@@ -84,8 +86,8 @@ def dump_data_directory(data_set: list[tuple], data_directory: PosixPath) -> Non
     data_set (list[tuple]): list of 2-tuples as described in load_data_directory.__docstring__
     data_directory (PosixPath): PosixPath of directory to write to.
         - If the path does not exist, the directory will be created
-        - If the path *does* exist, it *MUST* be empty.
-          If the data_directory is not empty, an exception will be raised.
+    file_index (int): default 0.  Files written will have filenames like 0.yaml starting at the
+        provided index.
 
     Writes files to data_directory/{n}.yaml where {n} starts at 0 and increments per item
     in data_set.
@@ -97,9 +99,10 @@ def dump_data_directory(data_set: list[tuple], data_directory: PosixPath) -> Non
     """
     # just be nice and support path strings etc too
     data_directory = PosixPath(data_directory)
+    data_directory.mkdir(parents=True, exist_ok=True)
 
     with ExitStack() as stack:
-        i = 0
+        i = file_index
         for input, output in data_set:
             yaml_data = {"input": input, "output": output}
             yaml.dump(
