@@ -71,9 +71,6 @@ def test_load_data_directory():
 #        - behavior with format_options 'json', 'yaml'
 
 
-@pytest.mark.xfail(
-    reason="need to resolve data_handler.dump_data_directory() yaml representation format"
-)
 def test_dump_data_directory_with_file_index_101():
     """
     Test dump_data_directory call with list of data structures with param file_index=101.
@@ -85,7 +82,7 @@ def test_dump_data_directory_with_file_index_101():
     expected_test_file_101_yaml = TEST_FILE_0_YAML
     expected_test_file_102_yaml = TEST_FILE_1_YAML
 
-    data_handler.dump_data_directory(test_data, test_directory)
+    data_handler.dump_data_directory(test_data, test_directory, file_index=101)
 
     with open(test_directory / "101.yaml", "r") as f:
         actual_test_file_101_yaml = f.read()
@@ -104,9 +101,6 @@ def test_dump_data_directory_with_file_index_101():
     assert actual_test_file_102_yaml == expected_test_file_102_yaml
 
 
-@pytest.mark.xfail(
-    reason="need to resolve data_handler.dump_data_directory() yaml representation format"
-)
 def test_dump_data_directory():
     """
     Test dump_data_directory call with list of data structures.
