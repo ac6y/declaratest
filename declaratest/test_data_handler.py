@@ -11,11 +11,13 @@ import tempfile
 from . import data_handler
 
 TEST_DIRECTORY = PosixPath(__file__).parent / "data_handler_test_data/"
+LOADER_TEST_DATA = TEST_DIRECTORY / "loader_test_data"
+DUMPER_TEST_DATA = TEST_DIRECTORY / "dumper_test_data"
 
-# read in content of test data files
-with open(TEST_DIRECTORY / "0.yaml", "r") as f:
+# read in content of loader test data files
+with open(LOADER_TEST_DATA/ "0.yaml", "r") as f:
     TEST_FILE_0_YAML = f.read()
-with open(TEST_DIRECTORY / "1.yaml", "r") as f:
+with open(LOADER_TEST_DATA / "1.yaml", "r") as f:
     TEST_FILE_1_YAML = f.read()
 
 # express expected data structure represented by data in TEST_DIRECTORY
@@ -58,7 +60,7 @@ def test_load_data_directory():
     expected list of data structures.
     """
     expected = TEST_DATA_STRUCTURE
-    actual = data_handler.load_data_directory(TEST_DIRECTORY)
+    actual = data_handler.load_data_directory(LOADER_TEST_DATA)
     print("\n###########  actual #############")
     pprint.pprint(actual)
     print("###########  ###### #############")
