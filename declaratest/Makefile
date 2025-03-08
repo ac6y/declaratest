@@ -38,6 +38,8 @@ clean:
 	rm -rf __pycache__
 	rm -rf ANSIBLE_DIR_PATH
 	rm -rf sdf_ansible_pytest.egg-info
+	rm -rf actual_data/
+	rm -rf data_handler_test_data/dumper_test_data/actual_output/
 
 #build:
 #	$(CONTAINER_RT) build -t $(CONTAINER_REGISTRY)/$(REPO):$(TAG) .
