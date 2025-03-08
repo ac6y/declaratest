@@ -1,3 +1,4 @@
 actual_data/*
 __pycache__/*
 *.egg_info/*
+data_handler_test_data/dumper_test_data/actual_output/*
