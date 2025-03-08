@@ -36,6 +36,7 @@ black:
 
 clean:
 	rm -rf __pycache__
+	rm -rf .pytest_cache__
 	rm -rf ANSIBLE_DIR_PATH
 	rm -rf sdf_ansible_pytest.egg-info
 	rm -rf actual_data/

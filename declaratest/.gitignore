@@ -1,4 +1,6 @@
-actual_data/*
-__pycache__/*
+.venv/*
 *.egg_info/*
+__pycache__/*
+.pytest_cache/*
+actual_data/*
 data_handler_test_data/dumper_test_data/actual_output/*
