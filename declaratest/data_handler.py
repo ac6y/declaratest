@@ -15,7 +15,7 @@ import json
 
 def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     """
-    Loads data from *.yaml files found under `data_directory`.
+    Loads data from *.yaml and *.json files found under `data_directory`.
 
     # TODO consider supporting filters, such as a list of specific filenames to load
 
@@ -26,8 +26,8 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
         A path-like string supported.
 
         Notes:
-        - The files must  have suffix `.yaml`
-        - The files must contain valid yaml
+        - The files must  have suffix `.yaml` or `.json`
+        - The files must contain valid yaml or json according to filename suffix.
         - The files must represent a mapping with two keys:
             - "input"
             - "expected_output"
@@ -39,7 +39,7 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
           The value is not *required* to be a dictionary, however, and may in some cases represent
           a simple python type such as an integer or string, or a list of simple objects.
 
-        - The file names (besides the required `.yaml` suffix) will be irrelevantrder.
+        - The file names (besides the required `.yaml` or `.json` suffix) will be irrelevant.
 
         - yaml file syntax:
           For ease of understanding and ease of use, we will probably aim for yaml representations
@@ -68,10 +68,16 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     data_directory = PosixPath(data_directory)
 
     with ExitStack() as stack:
-        files = [
+        yaml_files = [
             yaml.safe_load(stack.enter_context(open(filename)))
             for filename in list(data_directory.glob("*.yaml"))
         ]
+        json_files = [
+            json.load(stack.enter_context(open(filename)))
+            for filename in list(data_directory.glob("*.json"))
+        ]
+
+    files = yaml_files + json_files
 
     return [(f["input"], f["output"]) for f in files]
 
