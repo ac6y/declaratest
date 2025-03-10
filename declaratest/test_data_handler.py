@@ -145,18 +145,31 @@ def test_dump_data_directory_default_file_index_json_default(
     data_handler.dump_data_directory(test_data_structure, actual_output_dir)
 
     ### Note we assert identical actual text content, not just object equivalence
+    # TODO cp full 4-file content to other expected dirs and tests;
+    # load all programatically from a glob output, but not using our loader func so we
+    # keep tests decoupled
     with open(expected_output_dir / "0.json", "r") as f:
         expected_test_file_0_json = f.read()
     with open(expected_output_dir / "1.json", "r") as f:
         expected_test_file_1_json = f.read()
+    with open(expected_output_dir / "2.json", "r") as f:
+        expected_test_file_2_json = f.read()
+    with open(expected_output_dir / "3.json", "r") as f:
+        expected_test_file_3_json = f.read()
 
     with open(actual_output_dir / "0.json", "r") as f:
         actual_test_file_0_json = f.read()
     with open(actual_output_dir / "1.json", "r") as f:
         actual_test_file_1_json = f.read()
+    with open(actual_output_dir / "2.json", "r") as f:
+        actual_test_file_2_json = f.read()
+    with open(actual_output_dir / "3.json", "r") as f:
+        actual_test_file_3_json = f.read()
 
     assert actual_test_file_0_json == expected_test_file_0_json
     assert actual_test_file_1_json == expected_test_file_1_json
+    assert actual_test_file_2_json == expected_test_file_2_json
+    assert actual_test_file_3_json == expected_test_file_3_json
 
 
 def test_dump_data_directory_with_file_index_101_json_default(
