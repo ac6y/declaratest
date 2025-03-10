@@ -37,7 +37,6 @@ def test_data_structure():
             "test-input",
             {
                 "test-output-item-dictionary": {"this": "is a dictionary"},
-                "test-output-item-string": "this is a string",
                 "test-output-item-float": 3.14159,
                 "test-output-item-multi-dimensional": {
                     "item-1": {
@@ -45,13 +44,13 @@ def test_data_structure():
                         "sub-item-2": {"sub-sub-item-1": "bar"},
                     }
                 },
+                "test-output-item-string": "this is a string",
             },
         ),
         (
             "test-input2",
             {
                 "test2-output-item-dictionary": {"this2": "is a dictionary"},
-                "test2-output-item-string": "this is a string",
                 "test2-output-item-float": 3.14159,
                 "test2-output-item-multi-dimensional": {
                     "item-1-2": {
@@ -59,6 +58,35 @@ def test_data_structure():
                         "sub-item-2-2": {"sub-sub-item-1-2": "bar"},
                     }
                 },
+                "test2-output-item-string": "this is a string",
+            },
+        ),
+        (
+            "test-json-input2",
+            {
+                "test2-json-output-item-dictionary": {"this2": "is a dictionary"},
+                "test2-json-output-item-float": 3.14159,
+                "test2-json-output-item-multi-dimensional": {
+                    "item-1-2": {
+                        "sub-item-1-2": "foo",
+                        "sub-item-2-2": {"sub-sub-item-1-2": "bar"},
+                    }
+                },
+                "test2-json-output-item-string": "this is a string",
+            },
+        ),
+        (
+            "test-json-input",
+            {
+                "test-json-output-item-dictionary": {"this": "is a dictionary"},
+                "test-json-output-item-float": 3.14159,
+                "test-json-output-item-multi-dimensional": {
+                    "item-1": {
+                        "sub-item-1": "foo",
+                        "sub-item-2": {"sub-sub-item-1": "bar"},
+                    }
+                },
+                "test-json-output-item-string": "this is a string",
             },
         ),
     ]

@@ -1,0 +1,18 @@
+{
+    "input": "test-json-input",
+    "output": {
+        "test-json-output-item-dictionary": {
+            "this": "is a dictionary"
+        },
+        "test-json-output-item-float": 3.14159,
+        "test-json-output-item-multi-dimensional": {
+            "item-1": {
+                "sub-item-1": "foo",
+                "sub-item-2": {
+                    "sub-sub-item-1": "bar"
+                }
+            }
+        },
+        "test-json-output-item-string": "this is a string"
+    }
+}
