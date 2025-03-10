@@ -9,3 +9,5 @@ This directory content might look funny, but is intended to be:
 This combination tests that we get the expected list of 4 (input,output) tuples when loading
 a mixed assortment of json and yaml files with default and non-default indices, with two sharing
 a prefix.
+
+The existence of this README file with no suffix ensures such a file (specifically one without either `.json` or `.yaml` suffix) is appropriately ignored.
