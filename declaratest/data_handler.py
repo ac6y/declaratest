@@ -125,7 +125,7 @@ def dump_data_directory(
             if format_option == "json":
                 json.dump(
                     yaml_data,
-                    stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
+                    stack.enter_context(open(data_directory / f"{i}.json", "wt")),
                     sort_keys=True,
                     indent=4,
                 )
