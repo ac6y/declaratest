@@ -13,7 +13,7 @@ import inspect
 from . import data_handler
 
 TEST_DIRECTORY = PosixPath(__file__).parent / "data_handler_test_data/"
-PERSISTENT_TEST_OUTPUT_DIR = True
+PERSISTENT_TEST_OUTPUT_DIR = False
 
 
 @pytest.fixture
@@ -154,12 +154,12 @@ def test_dump_data_directory_default_file_index_json_default(
     with ExitStack() as stack:
         expected_output_content = [
             stack.enter_context(open(f)).read()
-            for f in list(expected_output_dir.glob("*"))
+            for f in sorted(list(expected_output_dir.glob("*")))
         ]
     with ExitStack() as stack:
         actual_output_content = [
             stack.enter_context(open(f)).read()
-            for f in list(actual_output_dir.glob("*"))
+            for f in sorted(list(actual_output_dir.glob("*")))
         ]
 
     # Assert expected lists of string data are exact match
