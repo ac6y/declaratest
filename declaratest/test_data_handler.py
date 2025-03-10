@@ -2,6 +2,7 @@
 tests for data_loader.py to ensure test-data loader helper module itself works as expected
 """
 
+from contextlib import ExitStack
 from pathlib import PosixPath
 import pytest
 import pprint
@@ -12,6 +13,7 @@ import inspect
 from . import data_handler
 
 TEST_DIRECTORY = PosixPath(__file__).parent / "data_handler_test_data/"
+PERSISTENT_TEST_OUTPUT_DIR = True
 
 
 @pytest.fixture
@@ -24,9 +26,6 @@ def dumper_test_data_expected_output_dir():
     return TEST_DIRECTORY / "dumper_test_data/" / "expected_output/"
 
 
-PERSISTENT_TEST_OUTPUT_DIR = False
-
-
 @pytest.fixture
 def dumper_test_data_actual_output_dir(tmpdir):
     """
@@ -36,9 +35,9 @@ def dumper_test_data_actual_output_dir(tmpdir):
     actually written by a failing test case may still be found there!)
     """
     if PERSISTENT_TEST_OUTPUT_DIR:
-        return TEST_DIRECTORY / "dumper_test_data/" / "actual_output/"
+        yield TEST_DIRECTORY / "dumper_test_data/" / "actual_output/"
     else:
-        yield tmpdir
+        yield PosixPath(tmpdir)
 
 
 @pytest.fixture
@@ -148,6 +147,24 @@ def test_dump_data_directory_default_file_index_json_default(
     # TODO cp full 4-file content to other expected dirs and tests;
     # load all programatically from a glob output, but not using our loader func so we
     # keep tests decoupled
+
+    # load *everything*, as there should be *nothing* but expected data here
+    # Note we load as full text to assert complete formatted content rather than object equiv
+
+    with ExitStack() as stack:
+        expected_output_content = [
+            stack.enter_context(open(f)).read()
+            for f in list(expected_output_dir.glob("*"))
+        ]
+    with ExitStack() as stack:
+        actual_output_content = [
+            stack.enter_context(open(f)).read()
+            for f in list(actual_output_dir.glob("*"))
+        ]
+
+    # Assert expected lists of string data are exact match
+    assert actual_output_content == expected_output_content
+
     with open(expected_output_dir / "0.json", "r") as f:
         expected_test_file_0_json = f.read()
     with open(expected_output_dir / "1.json", "r") as f:
