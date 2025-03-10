@@ -117,12 +117,6 @@ def test_load_data_directory(test_data_structure, loader_test_data_dir):
     assert actual == expected
 
 
-# TODO also test claimed behavior of dump_data_directory():
-#
-#        - If the path does not exist, the directory will be created
-#        - behavior with format_options 'json', 'yaml'
-
-
 def test_dump_data_directory_default_file_index_json_default(
     test_data_structure,
     dumper_test_data_expected_output_dir,
@@ -151,19 +145,28 @@ def test_dump_data_directory_default_file_index_json_default(
     # load *everything*, as there should be *nothing* but expected data here
     # Note we load as full text to assert complete formatted content rather than object equiv
 
+    expected_filepaths_sorted_list = sorted(list(expected_output_dir.glob("*")))
+    actual_filepaths_sorted_list = sorted(list(actual_output_dir.glob("*")))
+
+    expected_filenames_sorted_list = [
+        path.name for path in expected_filepaths_sorted_list
+    ]
+    actual_filenames_sorted_list = [path.name for path in actual_filepaths_sorted_list]
+
     with ExitStack() as stack:
         expected_output_content = [
-            stack.enter_context(open(f)).read()
-            for f in sorted(list(expected_output_dir.glob("*")))
+            stack.enter_context(open(f)).read() for f in expected_filepaths_sorted_list
         ]
     with ExitStack() as stack:
         actual_output_content = [
-            stack.enter_context(open(f)).read()
-            for f in sorted(list(actual_output_dir.glob("*")))
+            stack.enter_context(open(f)).read() for f in actual_filepaths_sorted_list
         ]
 
-    # Assert expected lists of string data are exact match
+    # Assert actual, expected ordered lists of textual file data content are exact match
     assert actual_output_content == expected_output_content
+
+    # Assert actual, expected ordered lists of filenames found are exact match
+    assert expected_filenames_sorted_list == actual_filenames_sorted_list
 
     with open(expected_output_dir / "0.json", "r") as f:
         expected_test_file_0_json = f.read()
