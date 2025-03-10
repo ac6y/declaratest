@@ -131,7 +131,7 @@ def dump_data_directory(
                 )
 
             elif format_option == "yaml":
-                json.dump(
+                yaml.safe_dump(
                     yaml_data,
                     stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
                 )

@@ -24,9 +24,21 @@ def dumper_test_data_expected_output_dir():
     return TEST_DIRECTORY / "dumper_test_data/" / "expected_output/"
 
 
+PERSISTENT_TEST_OUTPUT_DIR = False
+
+
 @pytest.fixture
-def dumper_test_data_actual_output_dir():
-    return TEST_DIRECTORY / "dumper_test_data/" / "actual_output/"
+def dumper_test_data_actual_output_dir(tmpdir):
+    """
+    Switch between pytest's tmpdir (auto-deleted, per-test subdirs) and a
+    *persistent* actual_output
+    (beware that persistent actual_output not normally desireable, because files not
+    actually written by a failing test case may still be found there!)
+    """
+    if PERSISTENT_TEST_OUTPUT_DIR:
+        return TEST_DIRECTORY / "dumper_test_data/" / "actual_output/"
+    else:
+        yield tmpdir
 
 
 @pytest.fixture
@@ -112,13 +124,14 @@ def test_load_data_directory(test_data_structure, loader_test_data_dir):
 #        - behavior with format_options 'json', 'yaml'
 
 
-def test_dump_data_directory_default_file_index(
+def test_dump_data_directory_default_file_index_json_default(
     test_data_structure,
     dumper_test_data_expected_output_dir,
     dumper_test_data_actual_output_dir,
 ):
     """
     Test dump_data_directory call with list of data structures and no file_index specified.
+    Tests default "json" format_option behavior.
     Assert that call results in directory being written with expected set of files.
     """
     # test_directory = PosixPath(tempfile.gettempdir())
@@ -131,6 +144,87 @@ def test_dump_data_directory_default_file_index(
     ### Actual test call ###
     data_handler.dump_data_directory(test_data_structure, actual_output_dir)
 
+    ### Note we assert identical actual text content, not just object equivalence
+    with open(expected_output_dir / "0.json", "r") as f:
+        expected_test_file_0_json = f.read()
+    with open(expected_output_dir / "1.json", "r") as f:
+        expected_test_file_1_json = f.read()
+
+    with open(actual_output_dir / "0.json", "r") as f:
+        actual_test_file_0_json = f.read()
+    with open(actual_output_dir / "1.json", "r") as f:
+        actual_test_file_1_json = f.read()
+
+    assert actual_test_file_0_json == expected_test_file_0_json
+    assert actual_test_file_1_json == expected_test_file_1_json
+
+
+def test_dump_data_directory_with_file_index_101_json_default(
+    test_data_structure,
+    dumper_test_data_expected_output_dir,
+    dumper_test_data_actual_output_dir,
+):
+    """
+    Test dump_data_directory call with list of data structures with param file_index=101.
+    Tests default "json" format_option behavior.
+    Assert that call results in directory being written with expected set of files.
+    """
+    _test_method_name = inspect.currentframe().f_code.co_name
+
+    expected_output_dir = dumper_test_data_expected_output_dir / _test_method_name
+    actual_output_dir = dumper_test_data_actual_output_dir / _test_method_name
+
+    ### Actual test call ###
+    data_handler.dump_data_directory(
+        test_data_structure, actual_output_dir, file_index=101
+    )
+
+    ### Note we assert identical actual text content, not just object equivalence
+    with open(expected_output_dir / "101.json", "r") as f:
+        expected_test_file_101_json = f.read()
+    with open(expected_output_dir / "102.json", "r") as f:
+        expected_test_file_102_json = f.read()
+
+    with open(actual_output_dir / "101.json", "r") as f:
+        actual_test_file_101_json = f.read()
+    with open(actual_output_dir / "102.json", "r") as f:
+        actual_test_file_102_json = f.read()
+
+    print("\n###########  actual_test_file_101_json  #############")
+    print(actual_test_file_101_json)
+    print("###########  ###### #############")
+
+    print("\n###########  actual_test_file_102_json  #############")
+    print(actual_test_file_102_json)
+    print("###########  ###### #############")
+
+    assert actual_test_file_101_json == expected_test_file_101_json
+    assert actual_test_file_102_json == expected_test_file_102_json
+
+
+def test_dump_data_directory_default_file_index_yaml(
+    test_data_structure,
+    dumper_test_data_expected_output_dir,
+    dumper_test_data_actual_output_dir,
+):
+    """
+    Test dump_data_directory call with list of data structures and no file_index specified.
+    Tests custom "yaml" format_option behavior.
+    Assert that call results in directory being written with expected set of files.
+    """
+    # test_directory = PosixPath(tempfile.gettempdir())
+
+    _test_method_name = inspect.currentframe().f_code.co_name
+
+    expected_output_dir = dumper_test_data_expected_output_dir / _test_method_name
+    actual_output_dir = dumper_test_data_actual_output_dir / _test_method_name
+
+    ### Actual test call ###
+    data_handler.dump_data_directory(
+        test_data_structure, actual_output_dir, format_option="yaml"
+    )
+
+    ### Note we assert identical actual text content, not just object equivalence
     with open(expected_output_dir / "0.yaml", "r") as f:
         expected_test_file_0_yaml = f.read()
     with open(expected_output_dir / "1.yaml", "r") as f:
@@ -145,13 +239,15 @@ def test_dump_data_directory_default_file_index(
     assert actual_test_file_1_yaml == expected_test_file_1_yaml
 
 
-def test_dump_data_directory_with_file_index_101(
+def test_dump_data_directory_with_file_index_101_yaml(
     test_data_structure,
     dumper_test_data_expected_output_dir,
     dumper_test_data_actual_output_dir,
 ):
     """
     Test dump_data_directory call with list of data structures with param file_index=101.
+    Tests custom "yaml" format_option behavior.
+    Assert that call results in directory being written with expected set of files.
     Assert that call results in directory being written with expected set of files.
     """
     _test_method_name = inspect.currentframe().f_code.co_name
@@ -161,9 +257,10 @@ def test_dump_data_directory_with_file_index_101(
 
     ### Actual test call ###
     data_handler.dump_data_directory(
-        test_data_structure, actual_output_dir, file_index=101
+        test_data_structure, actual_output_dir, file_index=101, format_option="yaml"
     )
 
+    ### Note we assert identical actual text content, not just object equivalence
     with open(expected_output_dir / "101.yaml", "r") as f:
         expected_test_file_101_yaml = f.read()
     with open(expected_output_dir / "102.yaml", "r") as f:

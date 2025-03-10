@@ -1,0 +1,11 @@
+input: test-input2
+output:
+  test2-output-item-dictionary:
+    this2: is a dictionary
+  test2-output-item-float: 3.14159
+  test2-output-item-multi-dimensional:
+    item-1-2:
+      sub-item-1-2: foo
+      sub-item-2-2:
+        sub-sub-item-1-2: bar
+  test2-output-item-string: this is a string
