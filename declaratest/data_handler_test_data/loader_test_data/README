@@ -1,0 +1,11 @@
+This directory content might look funny, but is intended to be:
+
+├── README (this file)
+├── 0.json
+├── 0.yaml
+├── 102.json
+└── 1.yaml
+
+This combination tests that we get the expected list of 4 (input,output) tuples when loading
+a mixed assortment of json and yaml files with default and non-default indices, with two sharing
+a prefix.
