@@ -117,6 +117,43 @@ def test_load_data_directory(test_data_structure, loader_test_data_dir):
     assert actual == expected
 
 
+def _load_and_compare(actual_output_dir: PosixPath, expected_output_dir: PosixPath):
+    """
+    Helper for dumper tests: loads and compares two data directories.
+
+    Note we assert identical actual complete formatted text content, not just object
+    equivalence. We also load *everything*, as there should be *nothing* but expected
+    data files in the expected_data/ dir (unlike the test input directory, which intentionally
+    contains a README that must be ignored successfully to pass the tests.
+    """
+    # file paths
+    expected_filepaths_sorted_list = sorted(list(expected_output_dir.glob("*")))
+    actual_filepaths_sorted_list = sorted(list(actual_output_dir.glob("*")))
+
+    # file names
+    actual_filenames_sorted_list = [path.name for path in actual_filepaths_sorted_list]
+    expected_filenames_sorted_list = [
+        path.name for path in expected_filepaths_sorted_list
+    ]
+
+    # file content
+    with ExitStack() as stack:
+        actual_output_content = [
+            stack.enter_context(open(f)).read() for f in actual_filepaths_sorted_list
+        ]
+
+    with ExitStack() as stack:
+        expected_output_content = [
+            stack.enter_context(open(f)).read() for f in expected_filepaths_sorted_list
+        ]
+
+    # Assert actual, expected ordered lists of textual file data content are exact match
+    assert actual_output_content == expected_output_content
+
+    # Assert actual, expected ordered lists of filenames found are exact match
+    assert actual_filenames_sorted_list == expected_filenames_sorted_list
+
+
 def test_dump_data_directory_default_file_index_json_default(
     test_data_structure,
     dumper_test_data_expected_output_dir,
@@ -137,36 +174,8 @@ def test_dump_data_directory_default_file_index_json_default(
     ### Actual test call ###
     data_handler.dump_data_directory(test_data_structure, actual_output_dir)
 
-    ### Note we assert identical actual text content, not just object equivalence
-    # TODO cp full 4-file content to other expected dirs and tests;
-    # load all programatically from a glob output, but not using our loader func so we
-    # keep tests decoupled
-
-    # load *everything*, as there should be *nothing* but expected data here
-    # Note we load as full text to assert complete formatted content rather than object equiv
-
-    expected_filepaths_sorted_list = sorted(list(expected_output_dir.glob("*")))
-    actual_filepaths_sorted_list = sorted(list(actual_output_dir.glob("*")))
-
-    expected_filenames_sorted_list = [
-        path.name for path in expected_filepaths_sorted_list
-    ]
-    actual_filenames_sorted_list = [path.name for path in actual_filepaths_sorted_list]
-
-    with ExitStack() as stack:
-        expected_output_content = [
-            stack.enter_context(open(f)).read() for f in expected_filepaths_sorted_list
-        ]
-    with ExitStack() as stack:
-        actual_output_content = [
-            stack.enter_context(open(f)).read() for f in actual_filepaths_sorted_list
-        ]
-
-    # Assert actual, expected ordered lists of textual file data content are exact match
-    assert actual_output_content == expected_output_content
-
-    # Assert actual, expected ordered lists of filenames found are exact match
-    assert expected_filenames_sorted_list == actual_filenames_sorted_list
+    ### Compare and assert complete directory listing (filenames) and content(full text)
+    _load_and_compare(actual_output_dir, expected_output_dir)
 
 
 def test_dump_data_directory_with_file_index_101_json_default(
