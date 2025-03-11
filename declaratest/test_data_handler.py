@@ -164,8 +164,6 @@ def test_dump_data_directory_default_file_index_json_default(
     Tests default "json" format_option behavior.
     Assert that call results in directory being written with expected set of files.
     """
-    # test_directory = PosixPath(tempfile.gettempdir())
-
     _test_method_name = inspect.currentframe().f_code.co_name
 
     expected_output_dir = dumper_test_data_expected_output_dir / _test_method_name
@@ -197,28 +195,8 @@ def test_dump_data_directory_with_file_index_101_json_default(
     data_handler.dump_data_directory(
         test_data_structure, actual_output_dir, file_index=101
     )
-
-    ### Note we assert identical actual text content, not just object equivalence
-    with open(expected_output_dir / "101.json", "r") as f:
-        expected_test_file_101_json = f.read()
-    with open(expected_output_dir / "102.json", "r") as f:
-        expected_test_file_102_json = f.read()
-
-    with open(actual_output_dir / "101.json", "r") as f:
-        actual_test_file_101_json = f.read()
-    with open(actual_output_dir / "102.json", "r") as f:
-        actual_test_file_102_json = f.read()
-
-    print("\n###########  actual_test_file_101_json  #############")
-    print(actual_test_file_101_json)
-    print("###########  ###### #############")
-
-    print("\n###########  actual_test_file_102_json  #############")
-    print(actual_test_file_102_json)
-    print("###########  ###### #############")
-
-    assert actual_test_file_101_json == expected_test_file_101_json
-    assert actual_test_file_102_json == expected_test_file_102_json
+    ### Compare and assert complete directory listing (filenames) and content(full text)
+    _load_and_compare(actual_output_dir, expected_output_dir)
 
 
 def test_dump_data_directory_default_file_index_yaml(
@@ -242,20 +220,8 @@ def test_dump_data_directory_default_file_index_yaml(
     data_handler.dump_data_directory(
         test_data_structure, actual_output_dir, format_option="yaml"
     )
-
-    ### Note we assert identical actual text content, not just object equivalence
-    with open(expected_output_dir / "0.yaml", "r") as f:
-        expected_test_file_0_yaml = f.read()
-    with open(expected_output_dir / "1.yaml", "r") as f:
-        expected_test_file_1_yaml = f.read()
-
-    with open(actual_output_dir / "0.yaml", "r") as f:
-        actual_test_file_0_yaml = f.read()
-    with open(actual_output_dir / "1.yaml", "r") as f:
-        actual_test_file_1_yaml = f.read()
-
-    assert actual_test_file_0_yaml == expected_test_file_0_yaml
-    assert actual_test_file_1_yaml == expected_test_file_1_yaml
+    ### Compare and assert complete directory listing (filenames) and content(full text)
+    _load_and_compare(actual_output_dir, expected_output_dir)
 
 
 def test_dump_data_directory_with_file_index_101_yaml(
@@ -278,25 +244,5 @@ def test_dump_data_directory_with_file_index_101_yaml(
     data_handler.dump_data_directory(
         test_data_structure, actual_output_dir, file_index=101, format_option="yaml"
     )
-
-    ### Note we assert identical actual text content, not just object equivalence
-    with open(expected_output_dir / "101.yaml", "r") as f:
-        expected_test_file_101_yaml = f.read()
-    with open(expected_output_dir / "102.yaml", "r") as f:
-        expected_test_file_102_yaml = f.read()
-
-    with open(actual_output_dir / "101.yaml", "r") as f:
-        actual_test_file_101_yaml = f.read()
-    with open(actual_output_dir / "102.yaml", "r") as f:
-        actual_test_file_102_yaml = f.read()
-
-    print("\n###########  actual_test_file_101_yaml  #############")
-    print(actual_test_file_101_yaml)
-    print("###########  ###### #############")
-
-    print("\n###########  actual_test_file_102_yaml  #############")
-    print(actual_test_file_102_yaml)
-    print("###########  ###### #############")
-
-    assert actual_test_file_101_yaml == expected_test_file_101_yaml
-    assert actual_test_file_102_yaml == expected_test_file_102_yaml
+    ### Compare and assert complete directory listing (filenames) and content(full text)
+    _load_and_compare(actual_output_dir, expected_output_dir)
