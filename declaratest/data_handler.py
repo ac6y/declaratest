@@ -12,6 +12,9 @@ from pathlib import Path, PosixPath
 import yaml
 import json
 
+# TODO define dataclass or pydantic class for each data structure used in inputs and outputs
+# for these functions
+
 
 def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     """
@@ -32,6 +35,8 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
             - "input"
             - "expected_output"
         - The value mapped by the "input" key will generally be a string, but this is not required.
+          The python object represented by the serialized data is intended to be passed unchanged
+          as a the generalized test method input parameter.
         - The value mapped by "expected_output" key will generally represent a multidimensional
           python dictionary, where every key in the dictionary is a string and every value in
           the dictionary is a standard python object.
@@ -136,3 +141,54 @@ def dump_data_directory(
                     stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
                 )
             i += 1
+
+
+################################################################################
+# higher level data handling utilities to be invoked by Makefile eg for
+# bootstrapping data input set directory trees.
+################################################################################
+def bootstrap_expected_data(
+    method_inventory_file: PosixPath, output_dir: PosixPath
+) -> str:
+    """
+    Params:
+
+    method_inventory_file (PosixPath) - the json or yaml inventory file representing a dictionary
+        of the form: {"method_name": <method_name>, "method_inputs": [<method_input_0>,  ...]}
+
+    output_dir (PosixPath) - the directory to write bootstrapped expected_data directory.  One
+        file of the form {"input":<input_object>, "expected_output":<expected_output_object>} will
+        be written in a directory <output_dir>/<method_name>/<N>.yaml where N increments from
+
+            TODO (pass through file_index or just default to  0)
+
+       for each input value found in each list of method_name[input] represented by values
+       of the method_name key found in the method_inventory dict.
+
+
+
+    """
+    with open(method_inventory_file) as f:
+        method_inventory_dict = yaml.safe_load(f)
+
+    for method_name, method_data_set in method_inventory_dict.items():
+        dump_data_dir(load_method_inventory(method_data_set, output_dir))
+
+
+def load_method_inventory(method_inventory_dict: dict) -> dict:
+    """
+    Given a method_inventory_dict as represented by a method_inventory.yaml file,
+    output a dict of form {method_name: [(input, None)]} for each input in each method
+    of the method_inventory_dict.
+    Each item of this dict will be an appropriate data structure to use as a `data_set`
+    input to dump_data_directory(), to bootstrap input files with null expected_output
+    ready to run to generate actual_output that can be used to boostrap an intial expected_output
+    directory tree.
+
+    Intended to be used as helper for bootstrap_expected_data().
+
+    """
+    output_data_dict = {
+        method_name: [(input, None) for input in method_inputs]
+        for (method_name, method_inputs) in method_inventory.items()
+    }
