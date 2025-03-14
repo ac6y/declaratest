@@ -175,12 +175,28 @@ def bootstrap_expected_data(
         dump_data_dir(load_method_inventory(method_data_set, output_dir))
 
 
-def load_method_inventory(method_inventory_dict: dict) -> dict:
+def load_method_inventory(method_inventory: list[dict]) -> dict:
     """
     Given a method_inventory_dict as represented by a method_inventory.yaml file,
-    output a dict of form {method_name: [(input, None)]} for each input in each method
-    of the method_inventory_dict.
-    Each item of this dict will be an appropriate data structure to use as a `data_set`
+    which is of the form:
+    [
+        {
+            "method_name": <method_name>,
+            "method_inputs": ["input1", "input2"....]
+        },
+        ...
+    ]
+    output a dict of form
+    {
+        <method_name>:
+        [
+            ("input1", None),
+            ("input2", None)...
+        ]
+    }
+    for each input in each method of the method_inventory_dict.
+
+    Each value of this dict is an appropriate data structure to use as a `data_set`
     input to dump_data_directory(), to bootstrap input files with null expected_output
     ready to run to generate actual_output that can be used to boostrap an intial expected_output
     directory tree.
@@ -189,6 +205,7 @@ def load_method_inventory(method_inventory_dict: dict) -> dict:
 
     """
     output_data_dict = {
-        method_name: [(input, None) for input in method_inputs]
-        for (method_name, method_inputs) in method_inventory.items()
+        method["method_name"]: [(input, None) for input in method["method_inputs"]]
+        for method in method_inventory
     }
+    return output_data_dict

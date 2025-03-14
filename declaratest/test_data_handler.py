@@ -103,6 +103,29 @@ def test_data_structure():
     ]
 
 
+@pytest.fixture
+def method_inventory_test_data_structure():
+    # express data structure as represented by a method_inventory.yaml file
+    return [
+        {
+            "method_name": "method_1",
+            "method_inputs": [
+                "method_1_input_1",
+                "method_1_input_2",
+                "method_1_input_3",
+            ],
+        },
+        {
+            "method_name": "method_2",
+            "method_inputs": [
+                "method_2_input_1",
+                "method_2_input_2",
+                "method_2_input_3",
+            ],
+        },
+    ]
+
+
 def test_load_data_directory(test_data_structure, loader_test_data_dir):
     """
     Test that load_data_directory call.
@@ -246,3 +269,26 @@ def test_dump_data_directory_with_file_index_101_yaml(
     )
     ### Compare and assert complete directory listing (filenames) and content(full text)
     _load_and_compare(actual_output_dir, expected_output_dir)
+
+
+def test_load_method_inventory(method_inventory_test_data_structure):
+    """
+    Test that load_method_inventory() called with expected data structure returns expected dict.
+    """
+    actual = data_handler.load_method_inventory(method_inventory_test_data_structure)
+
+    expected = {
+        "method_1": [
+            ("method_1_input_1", None),
+            ("method_1_input_2", None),
+            ("method_1_input_3", None),
+        ],
+        "method_2": [
+            ("method_2_input_1", None),
+            ("method_2_input_2", None),
+            ("method_2_input_3", None),
+        ],
+    }
+
+    pprint.pprint(actual)
+    assert actual == expected
