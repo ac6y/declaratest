@@ -113,6 +113,9 @@ def generate_tests(method):
                 output_filename_index (int): default {filename_index}.  Files written will have
                     filenames like <filename_index>.yaml 
             """
+            # for interactive use, allow a string path
+            ansible_dir = PosixPath(ansible_dir)
+
             actual_output = test_method(ansible_dir, test_input)
             print(
                 f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
@@ -133,10 +136,12 @@ def generate_tests(method):
 
             assert actual_output == expected_output
 
+        # set a usable callable name for interactive use and debugging failures
+        # TODO need to revisit naming for non-string inputs
+        callable_name = f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
+
         # add callable to module namespace
-        setattr(
-            sys.modules[__name__], f"test_dyn_{method_name}__{test_input}", _callable
-        )
+        setattr(sys.modules[__name__], callable_name, _callable)
 
         filename_index += 1
 
