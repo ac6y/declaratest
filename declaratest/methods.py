@@ -164,11 +164,11 @@ def all_groups(ansible_dir: PosixPath, input: NoneType = None):
 
 
 # not sure this is useful or needed?  May not provide any more info than the inventory file itself.
-def inventoryname_to_inventory(ansible_dir: PosixPath, inventory_name: str):
+def inventoryname_to_inventory(ansible_dir: PosixPath, inventory_file: str):
     """
     Given an ansible directory and an inventory name, output the inventory content.
     """
-    inventories_path = ansible_dir / "inventories" / f"{inventory_name}.yml"
+    inventories_path = ansible_dir / "inventories" / f"{inventory_file}"
     res = ansible_runner.interface.get_inventory(
         "list",
         # host=hostname,
