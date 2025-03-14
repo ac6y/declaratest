@@ -125,18 +125,20 @@ def generate_tests(method):
             if actual_output_data_dir:
                 actual_dataset = [(test_input, actual_output)]
                 data_handler.dump_data_directory(
-                    actual_dataset, actual_output_data_dir, file_index=filename_index
+                    actual_dataset,
+                    actual_output_data_dir,
+                    file_index=output_filename_index,
                 )
                 print(f"###### data written to {actual_data_dir}/{filename_index}.yaml")
 
             assert actual_output == expected_output
 
-        filename_index += 1
-
         # add callable to module namespace
         setattr(
             sys.modules[__name__], f"test_dyn_{method_name}__{test_input}", _callable
         )
+
+        filename_index += 1
 
 
 # Call generate_tests() for every method_name, to generate one test function for
