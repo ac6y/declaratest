@@ -153,8 +153,15 @@ def bootstrap_expected_data(
     """
     Params:
 
-    method_inventory_file (PosixPath) - the json or yaml inventory file representing a dictionary
-        of the form: {"method_name": <method_name>, "method_inputs": [<method_input_0>,  ...]}
+    method_inventory_file (PosixPath) - the json or yaml inventory file representing a list of
+    dictionaries of the form:
+        [
+            {
+                "method_name": <method_name>,
+                "method_inputs": ["input1", "input2"....]
+            },
+            ...
+        ]
 
     output_dir (PosixPath) - the directory to write bootstrapped expected_data directory.  One
         file of the form {"input":<input_object>, "expected_output":<expected_output_object>} will
@@ -169,13 +176,15 @@ def bootstrap_expected_data(
 
     """
     with open(method_inventory_file) as f:
-        method_inventory_dict = yaml.safe_load(f)
+        method_inventory_list = yaml.safe_load(f)
+
+    method_inventory_dict = load_method_inventory(method_inventory_list)
 
     for method_name, method_data_set in method_inventory_dict.items():
         dump_data_dir(load_method_inventory(method_data_set, output_dir))
 
 
-def load_method_inventory(method_inventory: list[dict]) -> dict:
+def load_method_inventory(method_inventory_list: list[dict]) -> dict:
     """
     Given a method_inventory_dict as represented by a method_inventory.yaml file,
     which is of the form:
@@ -206,6 +215,6 @@ def load_method_inventory(method_inventory: list[dict]) -> dict:
     """
     output_data_dict = {
         method["method_name"]: [(input, None) for input in method["method_inputs"]]
-        for method in method_inventory
+        for method in method_inventory_list
     }
     return output_data_dict
