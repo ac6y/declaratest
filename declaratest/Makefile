@@ -42,6 +42,9 @@ clean:
 	rm -rf actual_data/
 	rm -rf data_handler_test_data/dumper_test_data/actual_output/
 
+bootstrap:
+	./.venv/bin/python util/bootstrap_expected_data -f method_inventory.yaml -d bootstrapped_expected_data
+
 #build:
 #	$(CONTAINER_RT) build -t $(CONTAINER_REGISTRY)/$(REPO):$(TAG) .
 #
