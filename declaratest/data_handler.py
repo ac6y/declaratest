@@ -181,7 +181,7 @@ def bootstrap_expected_data(
     method_inventory_dict = load_method_inventory(method_inventory_list)
 
     for method_name, method_data_set in method_inventory_dict.items():
-        dump_data_dir(load_method_inventory(method_data_set, output_dir))
+        dump_data_directory(method_data_set, f"{output_dir}/{method_name}")
 
 
 def load_method_inventory(method_inventory_list: list[dict]) -> dict:
