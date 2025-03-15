@@ -177,5 +177,7 @@ def inventoryname_to_inventory(ansible_dir: PosixPath, inventory_file: str):
     )
 
     return_obj = json.loads(res[0])
-    process_data_dict(return_obj)
+    # this returns lists of dicts which we don't want to try to sort
+    # unless order proves nondeterministic
+    # process_data_dict(return_obj)
     return return_obj
