@@ -136,7 +136,7 @@ def generate_tests(method):
                 print(f"###### test_method: {repr(test_method)} ##########")
                 print(f"###### test_input: {repr(test_input)} ##########")
                 print(
-                    f"###### data written to {actual_data_dir}/{output_filename_index}.yaml"
+                    f"###### data written to {actual_output_data_dir}/{output_filename_index}.yaml"
                 )
 
             assert actual_output == expected_output
