@@ -16,7 +16,7 @@ pip: venv
 	./.venv/bin/pip3 install -e ./
 
 pytest: pip
-	echo "running pytest coverage (no console output, parallelized 5 workers)"
+	echo "running pytest coverage (no console output, parallelized n auto workers)"
 	./.venv/bin/pytest -v -n 5 ./ 
 
 pytest-debug: pip
@@ -24,8 +24,8 @@ pytest-debug: pip
 	./.venv/bin/pytest -vv -s ./
 
 quick-pytest: # venv pre-existing
-	echo "running pytest (skip pip install, normal console output, parallelized 5 workers)"
-	./.venv/bin/pytest -v -n 5 ./
+	echo "running pytest (skip pip install, normal console output, parallelized n auto workers)"
+	./.venv/bin/pytest -v -n auto ./
 
 quick-pytest-debug: # venv pre-existing
 	echo "running pytest (skip pip install, verbose console output, not parallelized)"
