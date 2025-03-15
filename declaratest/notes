@@ -71,3 +71,21 @@ Out[3]: {}
 
 # use json callback for pure json ansible binary stdout
 ANSIBLE_LOAD_CALLBACK_PLUGINS=1 ANSIBLE_STDOUT_CALLBACK=json ANSIBLE_BIN_ANSIBLE_CALLBACKS=1 ansible testing -m debug -a var=group_names
+
+
+
+
+
+
+
+
+#### debug
+# ipython
+%cd ../
+from sdf_ansible_pytest import test_ansible
+from sdf_ansible_pytest import data_handler
+expected_data = data_handler.load_data_directory('./sdf_ansible_pytest/expected_data/inventoryname_to_in ventory')
+
+test_ansible.test_dyn_inventoryname_to_inventory__inst_yaml('.')
+test_ansible.test_dyn_inventoryname_to_inventory__inst_yaml?
+
