@@ -84,7 +84,6 @@ def generate_tests(method):
     # starting index for prefix of actual output filenames like 0.yaml
     current_filename_index = 0
     for test_input, expected_output in expected_data:
-
         #####################################################################################
         #  This is the actual test function. It will be given a name and added to the       #
         #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
@@ -113,16 +112,12 @@ def generate_tests(method):
             """
             # for interactive use, allow a string path
             ansible_dir = PosixPath(ansible_dir)
-
             actual_output = test_method(ansible_dir, test_input)
-
             print(
                 f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
             )
             # pprint.pprint(actual_output)
-
             print("###########  ###### #############")
-
             # write actual_dataset unless suppressed
             if actual_output_data_dir:
                 actual_dataset = [(test_input, actual_output)]
@@ -136,16 +131,12 @@ def generate_tests(method):
                 print(
                     f"###### data written to {actual_output_data_dir}/{output_filename_index}.yaml"
                 )
-
             assert actual_output == expected_output
-
         # set a usable callable name for interactive use and debugging failures
         # TODO need to revisit naming for non-string inputs
         callable_name = f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
-
         # add callable to module namespace
         setattr(sys.modules[__name__], callable_name, __callable)
-
         current_filename_index += 1
 
 
