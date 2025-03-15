@@ -55,9 +55,9 @@ TEST_METHODS = [
 ]
 
 
-def generate_tests(method):
+def generate_test(method, test_input, expected_output, current_filename_index):
     """
-    Generate parametrized test methods given a simple function.
+    Generate parametrized test method given a simple function.
 
      For the provided method <method>, one pytest function will be generated
      coressponding to each individual yaml file found under:
@@ -74,7 +74,61 @@ def generate_tests(method):
      via:
      >>> from sdf_ansible_pytest.test_ansible import <function_name>
     """
-    test_method = method
+    #####################################################################################
+    #  This is the actual test function. It will be given a name and added to the       #
+    #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
+    #  and from which it can be used interactively from a python repl.                  #
+    #####################################################################################
+    def __callable(
+        ansible_dir,
+        actual_output_data_dir=actual_data_dir,
+        output_filename_index=current_filename_index,
+    ):
+        f"""
+        Test that {method.__name__} called with {test_input} results in expected output.
+        Writes actual data to actual_output_data param, default {actual_data_dir}.
+        To suppress writing of data, set actual_output_data_dir=None
+
+        Parameters:
+            ansible_dir (pytest_fixture):
+                pytest fixture that sets env vars and yield a
+                PosixPath to the ansible directory
+            actual_output_data_dir (PosixPath):
+                PosixPath to write actual output to (regardless whether it matches
+                expected output.  To suppress writing output, set actual_output_data
+                to None or False
+            output_filename_index (int): default {current_filename_index}.  Files written will have
+                filenames like <filename_index>.yaml 
+        """
+        # for interactive use, allow a string path
+        ansible_dir = PosixPath(ansible_dir)
+        actual_output = method(ansible_dir, test_input)
+        print(
+            f"\n########  actual output of {method.__name__}({repr(test_input)})##########"
+        )
+        # pprint.pprint(actual_output)
+        print("###########  ###### #############")
+        # write actual_dataset unless suppressed
+        if actual_output_data_dir:
+            actual_dataset = [(test_input, actual_output)]
+            data_handler.dump_data_directory(
+                actual_dataset,
+                actual_output_data_dir,
+                file_index=output_filename_index,
+            )
+            print(f"###### method: {method.__name__} ##########")
+            print(f"###### test_input: {repr(test_input)} ##########")
+            print(
+                f"###### data written to {actual_output_data_dir}/{output_filename_index}.yaml"
+            )
+        assert actual_output == expected_output
+
+    return __callable
+
+
+# Call generate_tests() for every method_name, to generate one test function for
+# each method_name for each expected_data file under expected_data/<method_name>
+for method in TEST_METHODS:
     method_name = method.__name__
 
     actual_data_dir = ACTUAL_DATA_DIR / method_name
@@ -84,63 +138,11 @@ def generate_tests(method):
     # starting index for prefix of actual output filenames like 0.yaml
     current_filename_index = 0
     for test_input, expected_output in expected_data:
-        #####################################################################################
-        #  This is the actual test function. It will be given a name and added to the       #
-        #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
-        #  and from which it can be used interactively from a python repl.                  #
-        #####################################################################################
-        def __callable(
-            ansible_dir,
-            actual_output_data_dir=actual_data_dir,
-            output_filename_index=current_filename_index,
-        ):
-            f"""
-            Test that {test_method} called with {test_input} results in expected output.
-            Writes actual data to actual_output_data param, default {actual_data_dir}.
-            To suppress writing of data, set actual_output_data_dir=None
 
-            Parameters:
-                ansible_dir (pytest_fixture):
-                    pytest fixture that sets env vars and yield a
-                    PosixPath to the ansible directory
-                actual_output_data_dir (PosixPath):
-                    PosixPath to write actual output to (regardless whether it matches
-                    expected output.  To suppress writing output, set actual_output_data
-                    to None or False
-                output_filename_index (int): default {current_filename_index}.  Files written will have
-                    filenames like <filename_index>.yaml 
-            """
-            # for interactive use, allow a string path
-            ansible_dir = PosixPath(ansible_dir)
-            actual_output = test_method(ansible_dir, test_input)
-            print(
-                f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
-            )
-            # pprint.pprint(actual_output)
-            print("###########  ###### #############")
-            # write actual_dataset unless suppressed
-            if actual_output_data_dir:
-                actual_dataset = [(test_input, actual_output)]
-                data_handler.dump_data_directory(
-                    actual_dataset,
-                    actual_output_data_dir,
-                    file_index=output_filename_index,
-                )
-                print(f"###### test_method: {repr(test_method)} ##########")
-                print(f"###### test_input: {repr(test_input)} ##########")
-                print(
-                    f"###### data written to {actual_output_data_dir}/{output_filename_index}.yaml"
-                )
-            assert actual_output == expected_output
+        _callable = generate_test(method, test_input, expected_output, current_filename_index)
         # set a usable callable name for interactive use and debugging failures
         # TODO need to revisit naming for non-string inputs
         callable_name = f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
         # add callable to module namespace
-        setattr(sys.modules[__name__], callable_name, __callable)
+        setattr(sys.modules[__name__], callable_name, _callable)
         current_filename_index += 1
-
-
-# Call generate_tests() for every method_name, to generate one test function for
-# each method_name for each expected_data file under expected_data/<method_name>
-for method_name in TEST_METHODS:
-    generate_tests(method_name)
