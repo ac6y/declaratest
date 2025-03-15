@@ -84,7 +84,7 @@ def generate_tests(method):
     # process expected_data for determinism
 
     # starting index for prefix of actual output filenames like 0.yaml
-    filename_index = 0
+    current_filename_index = 0
     for test_input, expected_output in expected_data:
 
         #####################################################################################
@@ -92,10 +92,10 @@ def generate_tests(method):
         #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
         #  and from which it can be used interactively from a python repl.                  #
         #####################################################################################
-        def _callable(
+        def __callable(
             ansible_dir,
             actual_output_data_dir=actual_data_dir,
-            output_filename_index=filename_index,
+            output_filename_index=current_filename_index,
         ):
             f"""
             Test that {test_method} called with {test_input} results in expected output.
@@ -110,17 +110,18 @@ def generate_tests(method):
                     PosixPath to write actual output to (regardless whether it matches
                     expected output.  To suppress writing output, set actual_output_data
                     to None or False
-                output_filename_index (int): default {filename_index}.  Files written will have
+                output_filename_index (int): default {current_filename_index}.  Files written will have
                     filenames like <filename_index>.yaml 
             """
             # for interactive use, allow a string path
             ansible_dir = PosixPath(ansible_dir)
 
             actual_output = test_method(ansible_dir, test_input)
+
             print(
                 f"\n########  actual output of {test_method.__name__}({repr(test_input)})##########"
             )
-            pprint.pprint(actual_output)
+            # pprint.pprint(actual_output)
 
             print("###########  ###### #############")
 
@@ -132,7 +133,11 @@ def generate_tests(method):
                     actual_output_data_dir,
                     file_index=output_filename_index,
                 )
-                print(f"###### data written to {actual_data_dir}/{filename_index}.yaml")
+                print(f"###### test_method: {repr(test_method)} ##########")
+                print(f"###### test_input: {repr(test_input)} ##########")
+                print(
+                    f"###### data written to {actual_data_dir}/{output_filename_index}.yaml"
+                )
 
             assert actual_output == expected_output
 
@@ -141,9 +146,9 @@ def generate_tests(method):
         callable_name = f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
 
         # add callable to module namespace
-        setattr(sys.modules[__name__], callable_name, _callable)
+        setattr(sys.modules[__name__], callable_name, __callable)
 
-        filename_index += 1
+        current_filename_index += 1
 
 
 # Call generate_tests() for every method_name, to generate one test function for
