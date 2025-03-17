@@ -55,25 +55,14 @@ TEST_METHODS = [
 ]
 
 
-def generate_test(method, test_input, expected_output, current_filename_index):
+def generate_test(
+    method, test_input, expected_output, current_filename_index, actual_data_dir
+):
     """
-    Generate parametrized test method given a simple function.
+    Generate and return parametrized test method callable given a simple function.
 
-     For the provided method <method>, one pytest function will be generated
-     coressponding to each individual yaml file found under:
-         sdf_ansible_pytest/expected_data/<method_name>/
-     which asserts that:
-        - given the value of the "input" item in the yaml file as input,
-        - the output of the method matches the value of the "output" item of the same yaml file.
-
-     The name of the test function will be:
-     "test_<method_name>__<input>", similar to a paramatrized pytest function
-
-     With this approach, we have a bit more control, and the function can also be used to generate
-     expected data via switch (TODO), and used interactively by importing it, eg in ipython
-     via:
-     >>> from sdf_ansible_pytest.test_ansible import <function_name>
     """
+
     #####################################################################################
     #  This is the actual test function. It will be given a name and added to the       #
     #  namespace of the module, test_ansible.py, where a pytest call will find it,      #
@@ -126,23 +115,53 @@ def generate_test(method, test_input, expected_output, current_filename_index):
     return __callable
 
 
-# Call generate_tests() for every method_name, to generate one test function for
-# each method_name for each expected_data file under expected_data/<method_name>
-for method in TEST_METHODS:
-    method_name = method.__name__
+def generate_all_tests():
+    """
+    Call generate_tests() for every method_name, to generate one test function for
+    each method_name for each expected_data file under expected_data/<method_name>
 
-    actual_data_dir = ACTUAL_DATA_DIR / method_name
-    expected_data_dir = EXPECTED_DATA_DIR / method_name
-    expected_data = data_handler.load_data_directory(expected_data_dir)
+    For the provided method <method>, one pytest function will be generated
+    coressponding to each individual yaml file found under:
+        sdf_ansible_pytest/expected_data/<method_name>/
+    which asserts that:
+       - given the value of the "input" item in the yaml file as input,
+       - the output of the method matches the value of the "output" item of the same yaml file.
 
-    # starting index for prefix of actual output filenames like 0.yaml
-    current_filename_index = 0
-    for test_input, expected_output in expected_data:
+    The name of the test function will be:
+    "test_<method_name>__<input>", similar to a paramatrized pytest function
 
-        _callable = generate_test(method, test_input, expected_output, current_filename_index)
-        # set a usable callable name for interactive use and debugging failures
-        # TODO need to revisit naming for non-string inputs
-        callable_name = f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
-        # add callable to module namespace
-        setattr(sys.modules[__name__], callable_name, _callable)
-        current_filename_index += 1
+    With this approach, we have a bit more control, and the function can also be used to generate
+    expected data via switch (TODO), and used interactively by importing it, eg in ipython
+    via:
+    >>> from sdf_ansible_pytest.test_ansible import <function_name>
+    """
+    for method in TEST_METHODS:
+        method_name = method.__name__
+
+        actual_data_dir = ACTUAL_DATA_DIR / method_name
+        expected_data_dir = EXPECTED_DATA_DIR / method_name
+        expected_data = data_handler.load_data_directory(expected_data_dir)
+
+        # starting index for prefix of actual output filenames like 0.yaml
+        current_filename_index = 0
+        for test_input, expected_output in expected_data:
+
+            _callable = generate_test(
+                method,
+                test_input,
+                expected_output,
+                current_filename_index,
+                actual_data_dir,
+            )
+            # set a usable callable name for interactive use and debugging failures
+            # TODO need to revisit naming for non-string inputs
+            callable_name = (
+                f"test_dyn_{method_name}__{str(test_input).replace('.','_')}"
+            )
+            # add callable to module namespace
+            setattr(sys.modules[__name__], callable_name, _callable)
+            current_filename_index += 1
+
+
+# actually generate the tests and add them to the namespace, where pytest will find them.
+generate_all_tests()
