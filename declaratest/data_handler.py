@@ -75,11 +75,11 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     with ExitStack() as stack:
         yaml_files = [
             yaml.safe_load(stack.enter_context(open(filename)))
-            for filename in list(data_directory.glob("*.yaml"))
+            for filename in sorted(list(data_directory.glob("*.yaml")))
         ]
         json_files = [
             json.load(stack.enter_context(open(filename)))
-            for filename in list(data_directory.glob("*.json"))
+            for filename in sorted(list(data_directory.glob("*.json")))
         ]
 
     files = yaml_files + json_files
@@ -139,6 +139,7 @@ def dump_data_directory(
                 yaml.safe_dump(
                     yaml_data,
                     stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
+                    sort_keys=True,
                 )
             i += 1
 
