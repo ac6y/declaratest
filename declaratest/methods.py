@@ -120,8 +120,15 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
         ["ansible", groupname, "--list-hosts"], capture_output=True, cwd=ansible_dir
     )
     res.check_returncode()
-    return_obj = extract_task_0_result(res.stdout)
-    process_data_dict(return_obj)
+    ## TODO need to determine how best to get pure json from this command
+    # return_obj = extract_task_0_result(res.stdout)
+    # process_data_dict(return_obj)
+    # return return_obj
+
+    # Handle output as text for now until we determine how to get JSON obj instead
+    return_string = res.stdout.decode()
+    # and let's return a list of lines for better json readability
+    return_obj = return_string.split("\n")
     return return_obj
 
 
@@ -177,7 +184,7 @@ def inventoryname_to_inventory(ansible_dir: PosixPath, inventory_file: str):
     )
 
     return_obj = json.loads(res[0])
-    # this returns lists of dicts which we don't want to try to sort
-    # unless order proves nondeterministic
-    # process_data_dict(return_obj)
+    ## this returns lists of dicts which we don't want to try to sort
+    ## unless order proves nondeterministic
+    ## process_data_dict(return_obj)
     return return_obj

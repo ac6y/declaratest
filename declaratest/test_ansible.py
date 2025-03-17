@@ -49,7 +49,7 @@ ACTUAL_DATA_DIR = files("sdf_ansible_pytest").joinpath("actual_data/")
 TEST_METHODS = [
     all_groups,
     all_groupnames,
-    # groupname_to_hostnames,
+    groupname_to_hostnames,
     hostname_to_groupnames,
     inventoryname_to_inventory,
 ]
@@ -115,6 +115,7 @@ def generate_test(
     return __callable
 
 
+# TODO allow specify json/yaml and formatting options per-method..
 def generate_all_tests(
     expected_data_dir=EXPECTED_DATA_DIR, actual_data_dir=ACTUAL_DATA_DIR
 ):
