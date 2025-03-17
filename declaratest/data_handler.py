@@ -187,7 +187,7 @@ def bootstrap_expected_data(
 
 def load_method_inventory(method_inventory_list: list[dict]) -> dict:
     """
-    Given a method_inventory_dict as represented by a method_inventory.yaml file,
+    Given a method_inventory_list  as represented by a method_inventory.yaml file,
     which is of the form:
     [
         {
