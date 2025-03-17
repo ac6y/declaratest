@@ -115,7 +115,9 @@ def generate_test(
     return __callable
 
 
-def generate_all_tests():
+def generate_all_tests(
+    expected_data_dir=EXPECTED_DATA_DIR, actual_data_dir=ACTUAL_DATA_DIR
+):
     """
     Call generate_tests() for every method_name, to generate one test function for
     each method_name for each expected_data file under expected_data/<method_name>
@@ -138,20 +140,22 @@ def generate_all_tests():
     for method in TEST_METHODS:
         method_name = method.__name__
 
-        actual_data_dir = ACTUAL_DATA_DIR / method_name
-        expected_data_dir = EXPECTED_DATA_DIR / method_name
-        expected_data = data_handler.load_data_directory(expected_data_dir)
+        actual_method_data_dir = ACTUAL_DATA_DIR / method_name
+        expected_method_data_dir = EXPECTED_DATA_DIR / method_name
+        expected_method_data = data_handler.load_data_directory(
+            expected_method_data_dir
+        )
 
         # starting index for prefix of actual output filenames like 0.yaml
         current_filename_index = 0
-        for test_input, expected_output in expected_data:
+        for test_input, expected_output in expected_method_data:
 
             _callable = generate_test(
                 method,
                 test_input,
                 expected_output,
                 current_filename_index,
-                actual_data_dir,
+                actual_method_data_dir,
             )
             # set a usable callable name for interactive use and debugging failures
             # TODO need to revisit naming for non-string inputs
@@ -164,4 +168,4 @@ def generate_all_tests():
 
 
 # actually generate the tests and add them to the namespace, where pytest will find them.
-generate_all_tests()
+generate_all_tests(expected_data_dir=EXPECTED_DATA_DIR, actual_data_dir=ACTUAL_DATA_DIR)
