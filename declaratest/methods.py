@@ -127,13 +127,9 @@ def groupname_to_hostnames(ansible_dir: PosixPath, groupname: str):
 
     # Handle output as text for now until we determine how to get JSON obj instead
     return_string = res.stdout.decode()
-
-    # and let's return a list of lines for better json readability
-
     # TODO ansible seems to be returning in unsorted *and* nondeterministic order
-    # do some restructuring for readability and determinism
+    # and let's return a sorted list of lines for better json readability & test determinism.
     host_split = return_string.split(":")  # separate "hosts" title line
-
     # each host on separate line, sorted alphabetically, removing empty lines
     host_split[1] = [line for line in sorted(host_split[1].split("\n")) if line]
     return host_split
