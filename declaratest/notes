@@ -89,3 +89,47 @@ expected_data = data_handler.load_data_directory('./sdf_ansible_pytest/expected_
 test_ansible.test_dyn_inventoryname_to_inventory__inst_yaml('.')
 test_ansible.test_dyn_inventoryname_to_inventory__inst_yaml?
 
+
+####
+# ipython
+%cd ../
+from sdf_ansible_pytest import test_ansible
+test_ansible.generate_all_tests()
+test_ansible.__dir__
+In [7]: test_ansible.test_dyn_inventoryname_to_inventory__ad_yaml?
+Signature:
+test_ansible.test_dyn_inventoryname_to_inventory__ad_yaml(
+    ansible_dir,
+    actual_output_data_dir=PosixPath('/sdf/home/m/mokun/code/sdf-ansible/sdf_ansible_pytest/actual_data/inventoryname_to_inventory'),
+    output_filename_index=0,
+)
+Docstring: <no docstring>
+File:      ~/code/sdf-ansible/sdf_ansible_pytest/test_ansible.py
+Type:      function
+
+
+In [8]: test_ansible.test_dyn_inventoryname_to_inventory__sdfgrid_yaml?
+Signature:
+test_ansible.test_dyn_inventoryname_to_inventory__sdfgrid_yaml(
+    ansible_dir,
+    actual_output_data_dir=PosixPath('/sdf/home/m/mokun/code/sdf-ansible/sdf_ansible_pytest/actual_data/inventoryname_to_inventory'),
+    output_filename_index=52,
+)
+Docstring: <no docstring>
+File:      ~/code/sdf-ansible/sdf_ansible_pytest/test_ansible.py
+Type:      function
+
+
+##########################
+# single dyn test
+(pytest_suite):~/code/sdf-ansible/sdf_ansible_pytest $ pytest test_ansible.py::test_dyn_inventoryname_to_inventory__ad_yaml
+====================================== test session starts =======================================
+platform linux -- Python 3.12.4, pytest-8.3.4, pluggy-1.5.0
+rootdir: /sdf/home/m/mokun/code/sdf-ansible/sdf_ansible_pytest
+configfile: pyproject.toml
+plugins: xdist-3.6.1
+collected 1 item
+
+test_ansible.py .                                                                          [100%]
+
+======================================= 1 passed in 1.10s ========================================
