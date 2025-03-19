@@ -9,6 +9,7 @@ version = "0.1"
 dependencies = [
     "pytest",
     "pytest-xdist",
+    "pytest-cov",
     "ansible-core",
     "ansible-runner",
 

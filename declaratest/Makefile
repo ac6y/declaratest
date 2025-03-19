@@ -25,11 +25,11 @@ pytest-debug: pip
 
 quick-pytest: # venv pre-existing
 	echo "running pytest (skip pip install, normal console output, parallelized n auto workers)"
-	./.venv/bin/pytest -v -n auto ./
+	./.venv/bin/pytest --cov=data_handler --cov-report term-missing -v -n auto ./
 
-quick-pytest-debug: # venv pre-existing
-	echo "running pytest (skip pip install, verbose console output, not parallelized)"
-	./.venv/bin/pytest -vv -s ./
+quick-pytest-data_handler: # venv pre-existing
+	echo "running pytest with coverage for data_handler.py only (skip pip install)"
+	./.venv/bin/pytest --cov=sdf_ansible_pytest.data_handler --cov-report term-missing -v -n 5 ./test_data_handler.py
 
 black:
 	./.venv/bin/black ./
