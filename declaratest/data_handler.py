@@ -76,19 +76,18 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     # just be nice and support path strings etc too
     data_directory = PosixPath(data_directory)
 
+    # sort all files alphabetically so we can load and dump datasets easily in same order
+    all_filenames = sorted(
+        list(data_directory.glob("*.json")) + list(data_directory.glob("*.yaml"))
+    )
+
     with ExitStack() as stack:
-        yaml_files = [
+        all_files = [
             yaml.safe_load(stack.enter_context(open(filename)))
-            for filename in list(data_directory.glob("*.yaml"))
-        ]
-        json_files = [
-            json.load(stack.enter_context(open(filename)))
-            for filename in list(data_directory.glob("*.json"))
+            for filename in all_filenames
         ]
 
-    files = sorted(yaml_files + json_files)
-
-    return [(f["input"], f["output"]) for f in files]
+    return [(f["input"], f["output"]) for f in all_files]
 
 
 def dump_data_directory(
