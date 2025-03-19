@@ -292,3 +292,12 @@ def test_load_method_inventory(method_inventory_test_data_structure):
 
     pprint.pprint(actual)
     assert actual == expected
+
+
+# TODO
+@pytest.mark.skip(reason="Not Implmented")
+def test_bootstrap_expected_data(method_inventory_test_file):
+    """
+    TODO: Implement me
+    Test that a call to bootstrap_expected_data called with a method_inventory_file results in expected file tree.
+    """
