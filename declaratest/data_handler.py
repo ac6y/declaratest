@@ -65,8 +65,12 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
           "input" and "output" keys expressed dictionary defined by one individual file found
           under the PosixPath supplied by the input.
 
-        - The order of the list returned representing their content will not be guaranteed, but
-          will likely simply follow the glob output listing order for the directory supplied.
+        - The order of the list returned representing is ordered by filename to help attain
+          matching indices for actual_data output.
+
+        - We might want to consider preserving filenames explicitly, as well, and/or providing
+          the option for auto-naming by input string when a method supports it (eg during
+          data bootstrapping).
 
     """
     # just be nice and support path strings etc too
@@ -75,14 +79,14 @@ def load_data_directory(data_directory: PosixPath) -> list[tuple]:
     with ExitStack() as stack:
         yaml_files = [
             yaml.safe_load(stack.enter_context(open(filename)))
-            for filename in sorted(list(data_directory.glob("*.yaml")))
+            for filename in list(data_directory.glob("*.yaml"))
         ]
         json_files = [
             json.load(stack.enter_context(open(filename)))
-            for filename in sorted(list(data_directory.glob("*.json")))
+            for filename in list(data_directory.glob("*.json"))
         ]
 
-    files = yaml_files + json_files
+    files = sorted(yaml_files + json_files)
 
     return [(f["input"], f["output"]) for f in files]
 
@@ -114,6 +118,9 @@ def dump_data_directory(
           We may no longer need this since we decided to standardize on using json callbacks
           for all ansible calls, which should eliminate the need for representing large string
           blocks in a readable format, which was one of the use cases for the fancy format.
+    TODO: We might want to consider preserving filenames explicitly, as well, and/or providing
+          the option for auto-naming by input string when a method supports it (eg during
+          data bootstrapping).
 
     Returns: None
 
@@ -130,7 +137,9 @@ def dump_data_directory(
             if format_option == "json":
                 json.dump(
                     yaml_data,
-                    stack.enter_context(open(data_directory / f"{i}.json", "wt")),
+                    stack.enter_context(
+                        open(data_directory / f"{str(i).zfill(4)}.json", "wt")
+                    ),
                     sort_keys=True,
                     indent=4,
                 )
@@ -138,7 +147,9 @@ def dump_data_directory(
             elif format_option == "yaml":
                 yaml.safe_dump(
                     yaml_data,
-                    stack.enter_context(open(data_directory / f"{i}.yaml", "wt")),
+                    stack.enter_context(
+                        open(data_directory / f"{str(i).zfill(4)}.yaml", "wt")
+                    ),
                     sort_keys=True,
                 )
             i += 1
@@ -173,6 +184,9 @@ def bootstrap_expected_data(
        for each input value found in each list of method_name[input] represented by values
        of the method_name key found in the method_inventory dict.
 
+    TODO: We might want to consider preserving filenames explicitly, as well, and/or providing
+          the option for auto-naming by input string when a method supports it (eg during
+          data bootstrapping).
 
 
     """
@@ -212,6 +226,10 @@ def load_method_inventory(method_inventory_list: list[dict]) -> dict:
     directory tree.
 
     Intended to be used as helper for bootstrap_expected_data().
+
+    TODO: We might want to consider preserving filenames explicitly, as well, and/or providing
+          the option for auto-naming by input string when a method supports it (eg during
+          data bootstrapping).
 
     """
     output_data_dict = {

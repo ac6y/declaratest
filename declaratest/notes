@@ -122,7 +122,14 @@ Type:      function
 
 ##########################
 # single dyn test
+# eg, 
+# pytest test_ansible.py::test_dyn_inventoryname_to_inventory__lcls_mec_yaml
+# pytest test_ansible.py::test_dyn_inventoryname_to_inventory__ad_yaml
+
+
 (pytest_suite):~/code/sdf-ansible/sdf_ansible_pytest $ pytest test_ansible.py::test_dyn_inventoryname_to_inventory__ad_yaml
+
+
 ====================================== test session starts =======================================
 platform linux -- Python 3.12.4, pytest-8.3.4, pluggy-1.5.0
 rootdir: /sdf/home/m/mokun/code/sdf-ansible/sdf_ansible_pytest
