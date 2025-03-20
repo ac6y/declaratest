@@ -3,7 +3,7 @@ CONTAINER_RT ?= sudo podman
 #TAG ?= latest
 #CONTAINER_REGISTRY ?= localhost
 
-default: pytest-debug
+default: pytest
 
 coverage_html:
 	echo "running pytest with html coverage output"
@@ -17,7 +17,7 @@ pip: venv
 
 pytest: pip
 	echo "running pytest coverage (no console output, parallelized n auto workers)"
-	./.venv/bin/pytest -v -n 5 ./ 
+	./.venv/bin/pytest --cov=sdf_ansible_pytest.data_handler --cov-report term-missing -v -n auto ./
 
 pytest-debug: pip
 	echo "running pytest (with console output, not parallelized)"
@@ -25,7 +25,7 @@ pytest-debug: pip
 
 quick-pytest: # venv pre-existing
 	echo "running pytest (skip pip install, normal console output, parallelized n auto workers)"
-	./.venv/bin/pytest --cov=data_handler --cov-report term-missing -v -n auto ./
+	./.venv/bin/pytest --cov=sdf_ansible_pytest.data_handler --cov-report term-missing -v -n auto ./
 
 quick-pytest-data_handler: # venv pre-existing
 	echo "running pytest with coverage for data_handler.py only (skip pip install)"
