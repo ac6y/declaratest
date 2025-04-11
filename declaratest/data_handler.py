@@ -195,7 +195,10 @@ def bootstrap_expected_data(
     method_inventory_dict = load_method_inventory(method_inventory_list)
 
     for method_name, method_data_set in method_inventory_dict.items():
-        dump_data_directory(method_data_set, f"{output_dir}/{method_name}")
+        # TODO we sort the method inputs here, but if we create inputs that aren't
+        # sortable objects, we will need to support a way to specify the sort order
+        # or, we can make sure to create method_inventory.json itself in the desired order
+        dump_data_directory(sorted(method_data_set), f"{output_dir}/{method_name}")
 
 
 def load_method_inventory(method_inventory_list: list[dict]) -> dict:
