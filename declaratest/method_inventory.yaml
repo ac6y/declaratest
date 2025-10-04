@@ -1,0 +1,38 @@
+[
+  {
+    "method_name": "all_groups",
+    "method_inputs": [
+      null
+    ]
+  },
+  {
+    "method_name": "all_groupnames",
+    "method_inputs": [
+      null
+    ]
+  },
+  {
+    "method_name": "groupname_to_hostnames",
+    "method_inputs": [
+        "group1",
+        "group2",
+        "group3",
+    ]
+  },
+  {
+    "method_name": "hostname_to_groupnames",
+    "method_inputs": [
+      "host1",
+      "host2",
+      "host3",
+    ]
+  },
+  {
+    "method_name": "inventoryname_to_inventory",
+    "method_inputs": [
+        "inventory1",
+        "inventory2",
+        "inventory3",
+    ]
+  }
+]
